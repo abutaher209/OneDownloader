@@ -1,13 +1,22 @@
 import Storage from 'expo-sqlite/kv-store';
 import { countNewFromStored, setFeedsNewCount } from './feedsBadge';
 import { LinkRefused, guardedFetch, readCapped } from './guardedFetch.ts';
+import { feedLinkFromHtml, youtubeChannelIdFromHtml } from './feedResolve';
+
+export { feedLinkFromHtml, youtubeChannelIdFromHtml } from './feedResolve';
 
 export { badgeLabel, countNewFromStored, getFeedsNewCount, setFeedsNewCount, useFeedsNewCount } from './feedsBadge';
+
+export type FeedKind = 'rss' | 'youtube' | 'website';
 
 export interface Feed {
   id: string;
   name: string;
+  /** The actual RSS/Atom address that is fetched. */
   url: string;
+  kind?: FeedKind;
+  /** What the user pasted (a YouTube channel or a website), when it differs from url. */
+  sourceUrl?: string;
 }
 
 export interface FeedItem {
@@ -17,6 +26,8 @@ export interface FeedItem {
   title: string;
   /** Magnet link or .torrent URL; null when the entry carries no torrent. */
   source: string | null;
+  /** The entry's web page (a YouTube watch page, a post), when the feed carries one. */
+  link: string | null;
   /** Lowercase hex info-hash when the source is a magnet, else null. */
   infoHash: string | null;
   sizeBytes: number | null;
@@ -52,6 +63,27 @@ export function saveFeeds(feeds: Feed[]): void {
   memFeeds = feeds;
   try {
     Storage.setItemSync(FEEDS_KEY, JSON.stringify(feeds));
+  } catch {
+    // memory only
+  }
+}
+
+const SELECTED_KEY = 'maglev.feeds.selected.v1';
+let memSelected: string | null = null;
+
+/** Which feed the Feeds tab last showed ('all' or a feed id), so the switch stays put between visits. */
+export function loadSelectedFeed(): string {
+  try {
+    return Storage.getItemSync(SELECTED_KEY) ?? memSelected ?? 'all';
+  } catch {
+    return memSelected ?? 'all';
+  }
+}
+
+export function saveSelectedFeed(id: string): void {
+  memSelected = id;
+  try {
+    Storage.setItemSync(SELECTED_KEY, id);
   } catch {
     // memory only
   }
@@ -246,10 +278,14 @@ export function parseFeed(xml: string): ParsedFeed {
       parseSize(tagText(block, 'nyaa:size')) ??
       (tagText(block, 'torrent:contentLength') ? parseInt(tagText(block, 'torrent:contentLength') as string, 10) || null : null);
     const guid = tagText(block, 'guid') ?? tagText(block, 'id') ?? tagText(block, 'link') ?? `${title}|${dateText ?? ''}`;
+    const link =
+      attrValues(block, 'link', 'href').find((h) => /^https?:\/\//i.test(h)) ??
+      (tagText(block, 'link') && /^https?:\/\//i.test(tagText(block, 'link') as string) ? tagText(block, 'link') : null);
     items.push({
       id: guid,
       title,
       source,
+      link,
       infoHash: source && /^magnet:/i.test(source) ? infoHashFromMagnet(source) : null,
       sizeBytes: size,
       publishedAt: isNaN(t) ? null : t,
@@ -281,4 +317,114 @@ export async function fetchFeed(url: string, opts: { allowOwnStart?: boolean } =
   } finally {
     clearTimeout(timer);
   }
+}
+
+export interface ResolvedFeed {
+  /** The RSS/Atom address to store and fetch. */
+  url: string;
+  kind: FeedKind;
+  /** What the user pasted, when it is not the feed address itself. */
+  sourceUrl?: string;
+  parsed: ParsedFeed;
+}
+
+const YOUTUBE_FEED = 'https://www.youtube.com/feeds/videos.xml';
+const CHANNEL_ID = /^UC[\w-]{20,}$/;
+
+function youtubeFeedUrl(channelId: string): string {
+  return `${YOUTUBE_FEED}?channel_id=${encodeURIComponent(channelId)}`;
+}
+
+async function fetchPageText(url: string): Promise<string> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await guardedFetch(url, { signal: controller.signal, credentials: 'omit', allowOwnStart: true });
+    if (!res.ok) throw new Error(`The site answered ${res.status}.`);
+    const bytes = await readCapped(res, MAX_FEED_BYTES);
+    if (!bytes) throw new Error('That page is too large to read.');
+    return new TextDecoder().decode(bytes);
+  } catch (e) {
+    if (controller.signal.aborted) throw new Error('That page took too long to respond.');
+    if (e instanceof LinkRefused) throw new Error(e.message);
+    if (e instanceof Error && /answered|too large/.test(e.message)) throw e;
+    throw new Error('Could not reach that address. Check your connection.');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function isYouTubeHost(host: string): boolean {
+  return /(^|\.)youtube\.com$/i.test(host) || host.toLowerCase() === 'youtu.be';
+}
+
+/**
+ * Turns what the user pasted into a feed: a direct RSS/Atom address, a YouTube channel
+ * (URL, @handle or channel id), a YouTube playlist, or any website whose page advertises
+ * a feed (falling back to the usual /feed and /rss paths). Throws a plain message.
+ */
+export async function resolveFeedInput(input: string): Promise<ResolvedFeed> {
+  const raw = input.trim();
+  if (!raw) throw new Error('Paste a YouTube channel, a website, or an RSS feed address.');
+
+  // A bare @handle or channel id is a YouTube channel.
+  if (/^@[\w.-]+$/.test(raw) || CHANNEL_ID.test(raw)) {
+    const channelId = CHANNEL_ID.test(raw)
+      ? raw
+      : youtubeChannelIdFromHtml(await fetchPageText(`https://www.youtube.com/${raw}`));
+    if (!channelId) throw new Error('Could not find that YouTube channel. Paste the channel link instead.');
+    const url = youtubeFeedUrl(channelId);
+    return { url, kind: 'youtube', sourceUrl: CHANNEL_ID.test(raw) ? url : `https://www.youtube.com/${raw}`, parsed: await fetchFeed(url, { allowOwnStart: true }) };
+  }
+
+  const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  let u: URL;
+  try {
+    u = new URL(withScheme);
+    if (!u.host || !u.host.includes('.')) throw new Error('bad host');
+  } catch {
+    throw new Error('Enter a YouTube channel, a website, or an RSS feed address.');
+  }
+  const pageUrl = u.toString();
+
+  if (isYouTubeHost(u.hostname)) {
+    const playlist = u.searchParams.get('list');
+    const channelPath = /^\/channel\/(UC[\w-]{20,})/.exec(u.pathname);
+    if (channelPath) {
+      const url = youtubeFeedUrl(channelPath[1]);
+      return { url, kind: 'youtube', sourceUrl: pageUrl, parsed: await fetchFeed(url, { allowOwnStart: true }) };
+    }
+    if (playlist && /^\/playlist/.test(u.pathname)) {
+      const url = `${YOUTUBE_FEED}?playlist_id=${encodeURIComponent(playlist)}`;
+      return { url, kind: 'youtube', sourceUrl: pageUrl, parsed: await fetchFeed(url, { allowOwnStart: true }) };
+    }
+    // @handle, /c/name, /user/name, a watch page: the channel id is in the page itself.
+    const channelId = youtubeChannelIdFromHtml(await fetchPageText(pageUrl));
+    if (!channelId) throw new Error('Could not find that YouTube channel. Paste the channel link instead.');
+    const url = youtubeFeedUrl(channelId);
+    return { url, kind: 'youtube', sourceUrl: pageUrl, parsed: await fetchFeed(url, { allowOwnStart: true }) };
+  }
+
+  // A direct feed address first, so RSS/Atom links keep working exactly as before.
+  try {
+    return { url: pageUrl, kind: 'rss', parsed: await fetchFeed(pageUrl, { allowOwnStart: true }) };
+  } catch (e) {
+    if (!(e instanceof Error) || !/not an RSS/.test(e.message)) throw e;
+  }
+
+  // A website: the feed it advertises, else the usual paths.
+  const html = await fetchPageText(pageUrl);
+  const advertised = feedLinkFromHtml(html, pageUrl);
+  const candidates = [
+    advertised,
+    ...['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml'].map((path) => new URL(path, u.origin).toString()),
+  ].filter((c, i, all): c is string => !!c && all.indexOf(c) === i && c !== pageUrl);
+  for (const candidate of candidates) {
+    try {
+      return { url: candidate, kind: 'website', sourceUrl: pageUrl, parsed: await fetchFeed(candidate, { allowOwnStart: true }) };
+    } catch {
+      // try the next usual path
+    }
+  }
+  throw new Error('No RSS or Atom feed found on that website. Paste the feed address itself if you have it.');
 }

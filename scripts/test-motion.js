@@ -129,7 +129,7 @@ async function main() {
   check('morph button: stepped squeeze, reads reduce motion', /MORPH_STEPS/.test(morph) && /useMotion/.test(morph));
   check('morph button: Add a link and the download options use it', /<MorphButton/.test(srcOf('app/add-download.tsx')) && /<MorphButton/.test(srcOf('app/download-options.tsx')));
   const train = srcOf('components/transfers/RefreshTrain.tsx');
-  check('refresh train: the brand mark, never held by a minimum', /MARK_BODY/.test(train) && /useReduceMotion/.test(train) && !/setTimeout/.test(train));
+  check('refresh: the owner 1D logo, never held by a minimum', /MaglevMark/.test(train) && !/MARK_BODY/.test(train) && /useReduceMotion/.test(train) && !/setTimeout/.test(train));
   check('refresh train: a refresh that outlasts the crossing keeps a still train until it ends', /setSettled\(true\)/.test(train) && /\{settled \? \(/.test(train) && /if \(settledRef\.current\) scheduleOnUI\(collapse\)/.test(train));
   check('refresh train: a refresh over during the sprint skips the crossing', /if \(!live\.value\) \{\s*collapse\(\);/.test(train));
   check('refresh train: the pull is a gesture-handler pan on the UI thread, the list waits for it, one tick through haptics', /usePanGesture\(/.test(train) && /requireToFail=\{pull\?\.pan\}/.test(train) && /haptic\('tap'\)/.test(train) && /importantForAccessibility="no-hide-descendants"/.test(train));
@@ -143,7 +143,7 @@ async function main() {
   check('every start button becomes the bar', ['app/add-torrent.tsx', 'app/add-links.tsx', 'app/choose-videos.tsx', 'components/browser/StreamSheet.tsx'].every((f) => /<MorphButton/.test(srcOf(f)) && /settleMorph\(\)/.test(srcOf(f))));
   check('every transfer card plays the finish flip', ['components/transfers/DownloadCard.tsx', 'components/transfers/DebridCard.tsx'].every((f) => /<FinishFlip/.test(srcOf(f)) && /useFinishMoment\(/.test(srcOf(f))));
   check('Boost flow reaches torrents on the card and both detail pages', /flow=\{boosting \? "boost" : null\}/.test(srcOf('components/TransferCard.tsx')) && /torrentBoosting\(/.test(srcOf('app/torrent/[id].tsx')) && /flow=\{barFlow\}/.test(srcOf('app/download/[id].tsx')) && /flow=\{job\.phase === 'downloading'/.test(srcOf('app/debrid/[id].tsx')));
-  check('feeds refresh shows the train', /<RefreshTrain onRefresh=\{onRefresh\}>/.test(srcOf('app/(tabs)/feeds.tsx')) && /renderScrollComponent=\{renderRefreshScroll\}/.test(srcOf('app/(tabs)/feeds.tsx')));
+  check('feeds refresh shows the 1D logo', /<RefreshTrain onRefresh=\{onRefresh\}>/.test(srcOf('app/(tabs)/feeds.tsx')) && /renderScrollComponent=\{renderRefreshScroll\}/.test(srcOf('app/(tabs)/feeds.tsx')));
   const stats = srcOf('app/stats.tsx');
   check('Stats: totals count up inside one provider, hero and tiles', /<CountUpProvider>/.test(stats) && /useCountUp\(fmtSize\(cards\.downloaded\)\)/.test(srcOf('components/stats/OverviewSection.tsx')) && /\{off \? '—' : total\}/.test(srcOf('components/stats/OverviewSection.tsx')) && /useCountUp/.test(srcOf('components/stats/StatCard.tsx')));
   check('Stats: the count-up clock starts when the totals load, not when the screen opens', /useStartCountUp\(loaded != null \|\| failed\)/.test(stats) && /if \(!started\) return undefined;/.test(srcOf('components/stats/CountUp.tsx')));
@@ -156,7 +156,7 @@ async function main() {
   const messageBar = srcOf('components/transfers/MessageBar.tsx');
   check('message bar: its content measures on its own, so the height never settles short or at nothing', /content: \{ position: 'absolute'/.test(messageBar) && /<View onLayout=\{onLayout\} style=\{styles\.content\}>/.test(messageBar));
   check('message bar: with Remove animations on, the height is set at once', /if \(reduce\) height\.value = target;/.test(messageBar) && /entering=\{reduce \? undefined/.test(messageBar));
-  check('message bar: the train runs only in the lane right of the text', /onLayout=\{onLaneLayout\}/.test(messageBar) && /<BarTrain[^>]*left=\{lane\.x\}/.test(messageBar));
+  check('message bar: the 1D logo runs only in the lane right of the text', /onLayout=\{onLaneLayout\}/.test(messageBar) && /<BarTrain[^>]*left=\{lane\.x\}/.test(messageBar));
   check('message bar: the hide Undo is kept, only an error takes its slot and it comes back after', /keep: true,\s*\},\s*UNDO_BASE_MS/.test(srcOf('components/transfers/useMessageBar.ts')) && /const held = noticeHold\.current != null/.test(srcOf('context/EngineContext.tsx')) && /cur\.next\.keep && next\.error/.test(srcOf('context/EngineContext.tsx')));
   // One swipe hides one message: the folded bar's lead (or the arrival's line, which ends the train), or one row of the
   // open bar, which a vertical drag still scrolls. Its Undo brings back only that message, and the Transfers menu

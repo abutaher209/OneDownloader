@@ -228,7 +228,7 @@ export function defaultBrowserPrefs(): BrowserPrefs {
     darkPages: true,
     showFrequentSites: true,
     showBookmarksOnStart: true,
-    streamQuality: '1080',
+    streamQuality: '2160', // Auto: highest available quality of the video
     videoType: 'video',
     soundLanguage: 'original',
     audioQuality: 'best',

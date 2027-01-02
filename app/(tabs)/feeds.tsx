@@ -21,7 +21,9 @@ import {
   countNewFromStored,
   loadFeedItemIds,
   loadSeen,
-  normalizeFeedUrl,
+  loadSelectedFeed,
+  resolveFeedInput,
+  saveSelectedFeed,
   saveFeedItemIds,
   saveFeeds,
   saveSeen,
@@ -67,7 +69,11 @@ export default function FeedsScreen() {
 
   const [feeds, setFeeds] = useState<Feed[]>(() => loadFeeds());
   const [states, setStates] = useState<Record<string, FeedState>>({});
-  const [selected, setSelected] = useState<string>(ALL);
+  const [selected, setSelectedState] = useState<string>(() => loadSelectedFeed());
+  const setSelected = useCallback((id: string) => {
+    setSelectedState(id);
+    saveSelectedFeed(id);
+  }, []);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [seen, setSeen] = useState<Record<string, string[]>>(() => loadSeen());
   const [sessionAdded, setSessionAdded] = useState<Set<string>>(() => new Set());
@@ -122,6 +128,11 @@ export default function FeedsScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // A remembered switch to a feed that is gone falls back to All.
+  useEffect(() => {
+    if (selected !== ALL && !feeds.some((f) => f.id === selected)) setSelected(ALL);
+  }, [feeds, selected, setSelected]);
+
   // A show followed from Search adds a feed while this tab stays mounted: pick it up when the tab is shown.
   useFocusEffect(
     useCallback(() => {
@@ -157,17 +168,17 @@ export default function FeedsScreen() {
 
   const addFeed = useCallback(
     async (rawUrl: string): Promise<string | null> => {
-      const url = normalizeFeedUrl(rawUrl);
-      if (!url) return 'Enter a web address that starts with http:// or https://.';
-      if (feeds.some((f) => f.url === url)) return 'You already follow this feed.';
       try {
-        const parsed = await fetchFeed(url, { allowOwnStart: true });
+        const resolved = await resolveFeedInput(rawUrl);
+        if (feeds.some((f) => f.url === resolved.url)) return 'You already follow this feed.';
         const feed: Feed = {
           id: `feed_${Date.now().toString(36)}`,
-          name: parsed.title.trim() || hostOf(url),
-          url,
+          name: resolved.parsed.title.trim() || hostOf(resolved.sourceUrl ?? resolved.url),
+          url: resolved.url,
+          kind: resolved.kind,
+          sourceUrl: resolved.sourceUrl,
         };
-        const items: FeedItem[] = parsed.items.map((i) => ({ ...i, feedId: feed.id }));
+        const items: FeedItem[] = resolved.parsed.items.map((i) => ({ ...i, feedId: feed.id }));
         const nextFeeds = [...feeds, feed];
         setFeeds(nextFeeds);
         saveFeeds(nextFeeds);
@@ -183,7 +194,7 @@ export default function FeedsScreen() {
         return e instanceof Error ? e.message : 'Could not load this feed.';
       }
     },
-    [feeds, updateSeen],
+    [feeds, setSelected, updateSeen],
   );
 
   const removeFeed = useCallback(
@@ -250,7 +261,14 @@ export default function FeedsScreen() {
 
   const handleAdd = useCallback(
     async (item: FeedItem, skipMobileAsk = false) => {
-      if (!item.source) return;
+      if (!item.source) {
+        // A YouTube or website entry: hand its page to Add a link, which knows how to download it.
+        if (item.link) {
+          markSeen([item]);
+          router.push({ pathname: '/add-download', params: { url: item.link } });
+        }
+        return;
+      }
       if (!peersFirst) {
         router.push({ pathname: '/add-torrent', params: { source: item.source } });
         return;
@@ -296,7 +314,8 @@ export default function FeedsScreen() {
         feedName={feedById.get(item.feedId)?.name ?? ''}
         sizeBytes={item.sizeBytes}
         publishedAt={item.publishedAt}
-        hasSource={!!item.source}
+        hasSource={!!item.source || !!item.link}
+        hasLink={!!item.link && !item.source}
         added={isAdded(item)}
         busy={busyId === `${item.feedId}:${item.id}`}
         onAdd={() => handleAdd(item)}
@@ -384,13 +403,19 @@ export default function FeedsScreen() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Feed">
         <Chip label="All" role="radio" selected={selected === ALL} onPress={() => setSelected(ALL)} />
         {feeds.map((f) => (
-          <Chip key={f.id} label={f.name} role="radio" selected={selected === f.id} onPress={() => setSelected(f.id)} />
+          <Chip
+            key={f.id}
+            label={f.kind === 'youtube' ? `YouTube · ${f.name}` : f.name}
+            role="radio"
+            selected={selected === f.id}
+            onPress={() => setSelected(f.id)}
+          />
         ))}
       </ScrollView>
       {selectedFeed ? (
         <View style={styles.feedBar}>
           <Text style={styles.feedHost} numberOfLines={1}>
-            {hostOf(selectedFeed.url)}
+            {selectedFeed.kind === 'youtube' ? 'YouTube channel' : hostOf(selectedFeed.sourceUrl ?? selectedFeed.url)}
           </Text>
           <Button label="Remove feed" variant="danger" onPress={() => setRemoving(selectedFeed)} />
         </View>

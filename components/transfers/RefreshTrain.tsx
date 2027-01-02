@@ -27,13 +27,12 @@ import {
 } from '../../constants/touches';
 import { refreshCopy } from '../../constants/copy';
 import { useReduceMotion } from '../motion';
-import { MARK_BODY, MARK_LINES, MARK_RAILS, MARK_RATIO, MARK_VIEWBOX } from '../brand/markPaths';
 import { useMarkInk } from '../brand/MaglevMark';
 import { Button } from '../ui/Button';
 import { useScreenReader } from '../ui/useScreenReader';
 
-const TRAIN_H = 20;
-const TRAIN_W = TRAIN_H * MARK_RATIO;
+const TRAIN_H = 28;
+const TRAIN_W = 196;
 /** The drawing box above the list. It is taller than the longest pull and slides down with it, so nothing re-lays out. */
 const BOX_H = 200;
 /** The track and train sit this far in from the edges and up from the bottom of the strip. */
@@ -171,7 +170,7 @@ function RefreshScroll(props: React.ComponentProps<typeof GestureScrollView>) {
 export const renderRefreshScroll = (props: ScrollViewProps) => <RefreshScroll {...props} />;
 
 /**
- * Pull to refresh with the One Downloader train, for Transfers and Feeds. Wrap the list and give it `renderRefreshScroll`.
+ * Pull to refresh with the owner's logo, for Transfers and Feeds. Wrap the list and give it `renderRefreshScroll`.
  *
  * Pulling at the top opens a strip above the list: the train rolls in from the left in hard steps tied to the pull and
  * stops mid-line at the threshold, the track behind it fills. Past the threshold the line and the word turn to the
@@ -573,14 +572,30 @@ function useSpeedLine(n: number, phase: SharedValue<number>, k: SharedValue<numb
   });
 }
 
+const NAME = 'ONE DOWNLOADER';
+/** The refresh indicator: the app name, letters lighting up one by one. No train. */
 function Train({ ink }: { ink: { body: string; lines: string } }) {
+  const { colors } = useTheme();
+  const lit = useSharedValue(0);
+  useEffect(() => {
+    lit.value = 0;
+    lit.value = withRepeat(withTiming(NAME.length, { duration: 900, easing: Easing.linear }), -1); // design-exception: refresh name letters light one by one
+    return () => cancelAnimation(lit);
+  }, [lit]);
   return (
-    <Svg width={TRAIN_W} height={TRAIN_H} viewBox={MARK_VIEWBOX}>
-      <Path d={MARK_LINES} fill={ink.lines} />
-      <Path d={MARK_BODY} fill={ink.body} fillRule="evenodd" />
-      <Path d={MARK_RAILS} fill={ink.lines} />
-    </Svg>
+    <View style={{ width: TRAIN_W, height: TRAIN_H, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+      {NAME.split('').map((ch, i) => (
+        <NameLetter key={i} ch={ch} index={i} lit={lit} on={ink.body} off={colors.textMuted} />
+      ))}
+    </View>
   );
+}
+function NameLetter({ ch, index, lit, on, off }: { ch: string; index: number; lit: SharedValue<number>; on: string; off: string }) {
+  const style = useAnimatedStyle(() => {
+    const active = Math.floor(lit.value) % NAME.length === index;
+    return { color: active ? on : off, transform: [{ translateY: active ? -2 : 0 }] };
+  });
+  return <Animated.Text style={[{ ...type.brand, fontSize: type.size.md }, style]}>{ch === ' ' ? '\u00A0' : ch}</Animated.Text>;
 }
 
 const makeStyles = () =>

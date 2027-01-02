@@ -2,8 +2,8 @@
 """Alternate launcher icons (Settings > Appearance > App icon): one geometry, many colourways.
 
 Run from anywhere:  python3 scripts/build-app-icons.py
-Reads the train geometry from scripts/build-logo.py (only the part above its file writes is executed),
-draws the pixel M from the cell grids below, and writes text only into assets/app-icons/:
+Draws the owner's logo (white 1 + small down-arrow) (the geometry below, from his uploaded artwork) in one colourway per
+icon, and writes text only into assets/app-icons/:
 
   drawable/ic_launcher_alt_<rid>_fg.xml     VectorDrawable 108dp, the artwork, transparent
   drawable/ic_launcher_alt_<rid>_bg.xml     VectorDrawable 108dp, the tile (only for a tile that is not one colour: CRT)
@@ -14,10 +14,9 @@ draws the pixel M from the cell grids below, and writes text only into assets/ap
                                                 cropped to the middle 72 of 108 so it fills the icon
   previews.ts                                   the same artwork for react-native-svg: shared shapes + a table
 
-Size work: pixel staircases are traced into outlines and written in the shortest M/H/V form (relative or
-absolute per command). Files with identical content are written once: every train colourway shares one
-mono drawable, every keycap shares another, and fg drawables that match (teal/all-dark, mono-white/mono-gray)
-are one file. A solid tile is a colour resource, not a vector. previews.ts keeps each shape once.
+Paths are written in the shortest M/H/V/L form (relative or absolute per command). Files with identical
+content are written once: every colourway shares one mono drawable and one foreground shape set. A solid
+tile is a colour resource, not a vector. previews.ts keeps each shape once.
 
 <rid> is the icon id with "-" turned into "_" (Android resource names cannot contain "-").
 plugins/withAppIcons.js copies drawable/ and the two mipmap folders into android/app/src/main/res at prebuild.
@@ -32,15 +31,6 @@ import json, math, os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 OUT = os.path.join(ROOT, "assets", "app-icons")
 
-# ---- train geometry, straight from the repo script -------------------------------------------
-src = open(os.path.join(ROOT, "scripts/build-logo.py")).read()
-src = src[: src.index("LIME, CYAN, VOID =")]
-g = {"__name__": "logo_geom"}
-_argv = sys.argv
-sys.argv = ["build-logo.py", "/nonexistent"]
-exec(compile(src, "build-logo.py(geometry)", "exec"), g)
-sys.argv = _argv
-BODY, LINES_D, RAILS, GHOST, FXC = g["body"], g["lines"], g["rails"], g["ghost"], g["FX_COMPACT"]
 
 # ---- colour helpers --------------------------------------------------------------------------
 def _rgb(h):
@@ -53,9 +43,9 @@ def blend(fg, bg, o):
 def verts(d):
     """Vertices of an absolute M/H/V/Z path."""
     pts, x, y = [], 0.0, 0.0
-    for cmd, nums in re.findall(r"([MHVZ])([^MHVZ]*)", d):
+    for cmd, nums in re.findall(r"([MHVLZ])([^MHVLZ]*)", d):
         n = [float(v) for v in nums.replace(",", " ").split()]
-        if cmd == "M": x, y = n[0], n[1]
+        if cmd in ("M", "L"): x, y = n[0], n[1]
         elif cmd == "H": x = n[-1]
         elif cmd == "V": y = n[-1]
         if cmd != "Z": pts.append((x, y))
@@ -96,10 +86,11 @@ def fnum(v):
 def polygons(d):
     """Absolute M/H/V/Z path -> list of vertex lists (one per subpath)."""
     polys, cur, x, y = [], None, 0.0, 0.0
-    for cmd, nums in re.findall(r"([MHVZ])([^MHVZ]*)", d):
+    for cmd, nums in re.findall(r"([MHVLZ])([^MHVLZ]*)", d):
         n = [float(v) for v in nums.replace(",", " ").split()]
         if cmd == "M":
             cur = []; polys.append(cur); x, y = n[0], n[1]; cur.append((x, y))
+        elif cmd == "L": x, y = n[0], n[1]; cur.append((x, y))
         elif cmd == "H": x = n[-1]; cur.append((x, y))
         elif cmd == "V": y = n[-1]; cur.append((x, y))
     return polys
@@ -168,116 +159,150 @@ def abs_path(polys):
         poly = simplify(poly)
         out.append(f"M{num(poly[0][0], 4)} {num(poly[0][1], 4)}")
         for (px, py), (x, y) in zip(poly, poly[1:]):
-            out.append(f"H{num(x, 4)}" if y == py else f"V{num(y, 4)}")
+            out.append(f"H{num(x, 4)}" if y == py else f"V{num(y, 4)}" if x == px else f"L{num(x, 4)} {num(y, 4)}")
         out.append("Z")
     return " ".join(out)
 
-# ---- cell grids (pixel M, keycap) ------------------------------------------------------------
-def cells_path(rows, u, ox=0.0, oy=0.0, ch="X"):
-    """Union of grid cells as one outline path, scaled by u and moved by (ox, oy)."""
-    cells = {(c, r) for r, row in enumerate(rows) for c, v in enumerate(row) if v == ch}
-    polys = [[(round(ox + c * u, 4), round(oy + r * u, 4)) for c, r in poly] for poly in trace(cells)]
-    return abs_path(polys)
-def inset_rows(width, insets, ch="X"):
-    return ["." * i + ch * (width - 2 * i) + "." * i for i in insets]
+# ---- the owner's logo geometry (108 box, from his uploaded artwork) ------------------------
+def poly(pts):
+    return "M" + " L".join(f"{x:g} {y:g}" for x, y in pts) + " Z"
 
-M_ROWS = ["XX....XX",
-          "XXX..XXX",
-          "XXXXXXXX",
-          "XX.XX.XX",
-          "XX....XX",
-          "XX....XX",
-          "XX....XX"]
+# White bold "1" with a slanted flag, and a small thin down-arrow at its lower right,
+# exactly as the owner's web logo. Scaled to sit inside the adaptive-icon safe circle.
+LOGO_TF = "translate(4.32 4.32) scale(0.92)"
+ONE = poly([(30, 44), (48, 34), (48, 76), (37, 76), (37, 50), (30, 55)])
+ARROW = poly([(59, 34), (63, 34), (63, 62), (68, 62), (61, 76), (54, 62), (59, 62)])
 
-# ---- icon builders: each returns (layers, mono) ----------------------------------------------
-# layers: list of (fill, d, evenodd, transform) in 108 coords. mono: list of (d, evenodd, transform).
-# The third value names the mono geometry: icons that share it share one mono drawable.
-def train(tile, body, lines, rails=None, radius=32.0):
-    rails = rails or lines
-    s, tx, ty = fit([BODY, LINES_D, RAILS], radius)
-    tf = f"translate({tx:.3f} {ty:.3f}) scale({s:.4f})"
-    layers = [(body, BODY, True, tf), (lines, LINES_D, False, tf), (rails, RAILS, False, tf)]
-    return layers, [(BODY, True, tf), (RAILS, False, tf)], "train"
+def play_logo(tile, mark="#FFFFFF", play=None):
+    # Owner's second logo: glowing pink/purple/gold thread play triangle on dark purple.
+    # Layered bands approximate the thread artwork in vector form (sharp at any size).
+    tri = poly([(38, 30), (80, 54), (38, 78)])
+    bands = [("#FF2E9A", poly([(38, 30), (80, 54), (38, 44)])),
+             ("#FF7AC3", poly([(38, 40), (72, 54), (38, 52)])),
+             ("#8B3DFF", poly([(38, 50), (64, 54), (38, 62)])),
+             ("#FFC24D", poly([(38, 58), (70, 56), (38, 72)])),
+             ("#FF2E9A", poly([(38, 66), (80, 54), (38, 78)]))]
+    layers = [(c, d, False, LOGO_TF) for c, d in bands]
+    return layers, [(tri, False, LOGO_TF)], "play"
 
-def train_nose(tile, body, lines):
-    # The front of the train, big, running in from the left edge. Nose tip inside the safe circle.
-    s = 1.25
-    tx, ty = 86 - 115 * s, 54 - 64.1 * s
-    tf = f"translate({tx:.3f} {ty:.3f}) scale({s:.4f})"
-    layers = [(body, BODY, True, tf), (lines, RAILS, False, tf), (lines, LINES_D, False, tf)]
-    return layers, [(BODY, True, tf), (RAILS, False, tf)], "nose"
+def one_d(tile, mark="#FFFFFF", play=None):
+    layers = [(mark, ONE, False, LOGO_TF), (mark, ARROW, False, LOGO_TF)]
+    mono = [(ONE, False, LOGO_TF), (ARROW, False, LOGO_TF)]
+    return layers, mono, "1d"
 
-def train_dash(tile, body, lines):
-    # Peak frame of the compact dash loop: long trails and two stepped afterimages, flattened to solids.
-    s, tx, ty = fit([BODY, RAILS], 31.0)
-    tf = f"translate({tx:.3f} {ty:.3f}) scale({s:.4f})"
-    layers = []
-    after = FXC["after"]
-    for j in reversed(range(len(after))):
-        dx, o = after[j][0]
-        if o > 0:
-            layers.append((blend(body, tile, o), GHOST, False, f"{tf} translate({dx:g} 0)"))
-    core = []
-    for sp in FXC["sprites"]:
-        x, w, o = sp["frames"][0]
-        if o <= 0 or w <= 0: continue
-        d = rect(x, sp["y"], w, sp["h"])
-        layers.append((lines if o >= 1 else blend(lines, tile, o), d, False, tf))
-        if o >= 1: core.append(d)
-    layers += [(body, BODY, True, tf), (lines, RAILS, False, tf)]
-    return layers, [(BODY, True, tf), (RAILS, False, tf), (" ".join(core), False, tf)], "dash"
 
-def m_bare(tile, m, radius=29.0):
-    d = cells_path(M_ROWS, 1)
-    s, tx, ty = fit([d], radius)
-    tf = f"translate({tx:.3f} {ty:.3f}) scale({s:.4f})"
-    return [(m, d, False, tf)], [(d, False, tf)], "m"
+# ---- A-Z / number / ordinal glyph logos (5x7 grid, traced to vector outlines) ----------------
+FONT = {
+"A":"01110 10001 10001 11111 10001 10001 10001","B":"11110 10001 10001 11110 10001 10001 11110",
+"C":"01110 10001 10000 10000 10000 10001 01110","D":"11100 10010 10001 10001 10001 10010 11100",
+"E":"11111 10000 10000 11110 10000 10000 11111","F":"11111 10000 10000 11110 10000 10000 10000",
+"G":"01110 10001 10000 10111 10001 10001 01111","H":"10001 10001 10001 11111 10001 10001 10001",
+"I":"01110 00100 00100 00100 00100 00100 01110","J":"00111 00010 00010 00010 00010 10010 01100",
+"K":"10001 10010 10100 11000 10100 10010 10001","L":"10000 10000 10000 10000 10000 10000 11111",
+"M":"10001 11011 10101 10101 10001 10001 10001","N":"10001 11001 10101 10011 10001 10001 10001",
+"O":"01110 10001 10001 10001 10001 10001 01110","P":"11110 10001 10001 11110 10000 10000 10000",
+"Q":"01110 10001 10001 10001 10101 10010 01101","R":"11110 10001 10001 11110 10100 10010 10001",
+"S":"01111 10000 10000 01110 00001 00001 11110","T":"11111 00100 00100 00100 00100 00100 00100",
+"U":"10001 10001 10001 10001 10001 10001 01110","V":"10001 10001 10001 10001 10001 01010 00100",
+"W":"10001 10001 10001 10101 10101 11011 10001","X":"10001 01010 00100 00100 00100 01010 10001",
+"Y":"10001 01010 00100 00100 00100 00100 00100","Z":"11111 00001 00010 00100 01000 10000 11111",
+"0":"01110 10001 10011 10101 11001 10001 01110","1":"00100 01100 00100 00100 00100 00100 01110",
+"2":"01110 10001 00001 00110 01000 10000 11111","3":"11110 00001 00001 01110 00001 00001 11110",
+"4":"00010 00110 01010 10010 11111 00010 00010","5":"11111 10000 11110 00001 00001 10001 01110",
+"6":"01110 10000 10000 11110 10001 10001 01110","7":"11111 00001 00010 00100 01000 01000 01000",
+"8":"01110 10001 10001 01110 10001 10001 01110","9":"01110 10001 10001 01111 00001 00001 01110",
+}
+def text_path(text):
+    cells=set()
+    for gi,ch in enumerate(text.upper()):
+        for r,row in enumerate(FONT[ch].split()):
+            for c,v in enumerate(row):
+                if v=="1": cells.add((gi*6+c,r))
+    return abs_path(trace(cells))
+def text_logo(text):
+    def build(tile, mark="#FFFFFF", play=None):
+        d=text_path(text)
+        w=6*len(text)-1
+        s=min(70/w, 48/7)
+        tf=f"translate({54-w*s/2:g} {54-7*s/2:g}) scale({s:g})"
+        return [(mark,d,False,tf)], [(d,False,tf)], "text-"+text.lower()
+    return build
+def one_play_logo(tile, mark="#FFFFFF", play=None):
+    # Owner's 1 + thread-play logo: glowing white 1 beside pink/purple/gold play on dark purple, no white border.
+    bands=[("#FF2E9A",poly([(38,30),(80,54),(38,44)])),("#FF7AC3",poly([(38,40),(72,54),(38,52)])),
+           ("#8B3DFF",poly([(38,50),(64,54),(38,62)])),("#FFC24D",poly([(38,58),(70,56),(38,72)])),
+           ("#FF2E9A",poly([(38,66),(80,54),(38,78)]))]
+    layers=[("#FFFFFF",ONE,False,"translate(-6 8) scale(0.82)")]
+    layers+=[(c,d,False,"translate(20 8) scale(0.82)") for c,d in bands]
+    mono=[(ONE,False,"translate(-6 8) scale(0.82)"),(poly([(38,30),(80,54),(38,78)]),False,"translate(20 8) scale(0.82)")]
+    return layers, mono, "play1"
 
-KEY_U = 3.25
-KEY_OUTER = inset_rows(16, [2, 1] + [0] * 12 + [1, 2])
-KEY_SIDE = ["." + r + "." for r in inset_rows(14, [2, 1] + [0] * 10 + [1, 2])]
-KEY_FACE = [".." + r + ".." for r in inset_rows(12, [1] + [0] * 9 + [1])]   # rows 2..12
-def m_keycap(tile, outline, side, face, m):
-    u, o = KEY_U, 54 - 8 * KEY_U
-    outer = cells_path(KEY_OUTER, u, o, o)
-    sidep = cells_path(KEY_SIDE, u, o, o + u)
-    facep = cells_path(KEY_FACE, u, o, o + 2 * u)
-    mp = cells_path(M_ROWS, u, o + 4 * u, o + 4 * u)        # M centred on the face (cols 4..11, rows 4..10)
-    layers = []
-    if outline: layers.append((outline, outer, False, ""))
-    layers += [(side, outer if not outline else sidep, False, ""), (face, facep, False, ""), (m, mp, False, "")]
-    # Themed icon: the cap as a frame with the M inside.
-    ring = outer + " " + cells_path(KEY_SIDE, u, o, o + u)
-    return layers, [(ring, True, ""), (mp, False, "")], "keycap"
-
-# ---- the catalogue: the 20 icons offered, in picker order -----------------------------
-TEAL, VOID, CARD, BORDER, MUTED = "#0B2A30", "#05070A", "#0D1117", "#1F2937", "#8B949E"
-LIME, CYAN = "#A5FB48", "#01E5EF"
+# ---- the catalogue: the owner's logo, one icon per colour, in picker order -----------------
 ICONS = [
     # id, tile, builder
-    ("teal", TEAL, lambda t: train(t, LIME, CYAN)),
-    ("all-dark", VOID, lambda t: train(t, LIME, CYAN)),
-    ("lime", LIME, lambda t: train(t, TEAL, "#00626B")),
-    ("cyan", CYAN, lambda t: train(t, TEAL, "#05070A")),
-    ("mono", CARD, lambda t: train(t, MUTED, MUTED)),
-    ("mono-black", VOID, lambda t: train(t, "#E9EEF2", "#E9EEF2")),
-    ("mono-white", "#F3F4F1", lambda t: train(t, VOID, VOID)),
-    ("mono-gray", MUTED, lambda t: train(t, VOID, VOID)),
-    ("m-keycap-teal", TEAL, lambda t: m_keycap(t, None, "#5E9A1F", LIME, TEAL)),
-    ("m-keycap-lime", LIME, lambda t: m_keycap(t, VOID, "#123B42", TEAL, LIME)),
-    ("m-keycap-light", "#E7ECE3", lambda t: m_keycap(t, TEAL, "#B9C6B6", "#FFFFFF", TEAL)),
-    ("m-keycap-mono", BORDER, lambda t: m_keycap(t, None, "#9AA3AD", "#E6EAEE", VOID)),
-    ("m-keycap-cyan", VOID, lambda t: m_keycap(t, None, "#008C94", CYAN, VOID)),
-    ("m-bare-lime", LIME, lambda t: m_bare(t, VOID)),
-    ("m-bare-teal", TEAL, lambda t: m_bare(t, LIME)),
-    ("m-bare-mono", VOID, lambda t: m_bare(t, "#E9EEF2")),
-    ("nose", TEAL, lambda t: train_nose(t, LIME, CYAN)),
-    ("dash", VOID, lambda t: train_dash(t, LIME, CYAN)),
-    ("crt", "#06140B", lambda t: train(t, "#4DFF7C", "#22B455")),
-    ("amber", "#1A1206", lambda t: train(t, "#FFB000", "#FF7A1A")),
+    ("1d-red", "#E30613", lambda t: one_d(t)),
+    ("1d-yellow", "#FFC400", lambda t: one_d(t)),
+    ("1d-orange", "#F26522", lambda t: one_d(t)),
+    ("1d-green", "#1FA84A", lambda t: one_d(t)),
+    ("1d-teal", "#008C94", lambda t: one_d(t)),
+    ("1d-cyan", "#00A9CE", lambda t: one_d(t)),
+    ("1d-blue", "#1450C8", lambda t: one_d(t)),
+    ("1d-purple", "#6C2BD9", lambda t: one_d(t)),
+    ("1d-pink", "#E93A8B", lambda t: one_d(t)),
+    ("1d-black", "#111111", lambda t: one_d(t)),
+    ("1d-white", "#FFFFFF", lambda t: one_d(t, mark="#E30613")),
+    ("1d-gray", "#6B7280", lambda t: one_d(t)),
+    ("play-purple", "#2A065A", lambda t: play_logo(t)),
+    ("play-1-purple", "#1B0440", lambda t: one_play_logo(t)),
+    ("letter-a", "#E30613", text_logo("A")),
+    ("letter-b", "#F26522", text_logo("B")),
+    ("letter-c", "#FFC400", text_logo("C")),
+    ("letter-d", "#1FA84A", text_logo("D")),
+    ("letter-e", "#008C94", text_logo("E")),
+    ("letter-f", "#00A9CE", text_logo("F")),
+    ("letter-g", "#1450C8", text_logo("G")),
+    ("letter-h", "#6C2BD9", text_logo("H")),
+    ("letter-i", "#E93A8B", text_logo("I")),
+    ("letter-j", "#111111", text_logo("J")),
+    ("letter-k", "#0F766E", text_logo("K")),
+    ("letter-l", "#B45309", text_logo("L")),
+    ("letter-m", "#BE185D", text_logo("M")),
+    ("letter-n", "#1D4ED8", text_logo("N")),
+    ("letter-o", "#15803D", text_logo("O")),
+    ("letter-p", "#7C2D12", text_logo("P")),
+    ("letter-q", "#E30613", text_logo("Q")),
+    ("letter-r", "#F26522", text_logo("R")),
+    ("letter-s", "#FFC400", text_logo("S")),
+    ("letter-t", "#1FA84A", text_logo("T")),
+    ("letter-u", "#008C94", text_logo("U")),
+    ("letter-v", "#00A9CE", text_logo("V")),
+    ("letter-w", "#1450C8", text_logo("W")),
+    ("letter-x", "#6C2BD9", text_logo("X")),
+    ("letter-y", "#E93A8B", text_logo("Y")),
+    ("letter-z", "#111111", text_logo("Z")),
+    ("number-0", "#00A9CE", text_logo("0")),
+    ("number-1", "#1450C8", text_logo("1")),
+    ("number-2", "#6C2BD9", text_logo("2")),
+    ("number-3", "#E93A8B", text_logo("3")),
+    ("number-4", "#111111", text_logo("4")),
+    ("number-5", "#0F766E", text_logo("5")),
+    ("number-6", "#B45309", text_logo("6")),
+    ("number-7", "#BE185D", text_logo("7")),
+    ("number-8", "#1D4ED8", text_logo("8")),
+    ("number-9", "#15803D", text_logo("9")),
+    ("ordinal-1st", "#111111", text_logo("1st")),
+    ("ordinal-2nd", "#0F766E", text_logo("2nd")),
+    ("ordinal-3rd", "#B45309", text_logo("3rd")),
+    ("ordinal-4th", "#BE185D", text_logo("4th")),
+    ("ordinal-5th", "#1D4ED8", text_logo("5th")),
+    ("ordinal-6th", "#15803D", text_logo("6th")),
+    ("ordinal-7th", "#7C2D12", text_logo("7th")),
+    ("ordinal-8th", "#E30613", text_logo("8th")),
+    ("ordinal-9th", "#F26522", text_logo("9th")),
+    ("ordinal-10th", "#FFC400", text_logo("10th")),
 ]
 IDS = [i[0] for i in ICONS]
-SCANLINES = {"crt": "#0B2214"}
+SCANLINES = {}
 
 def rid(icon_id):
     return icon_id.replace("-", "_")
@@ -285,11 +310,8 @@ def name(icon_id):
     return f"ic_launcher_alt_{rid(icon_id)}"
 
 def tile_layers(icon_id, tile):
-    """Background layers: the 108 tile (and for CRT its scanlines) as (fill, d, evenodd, transform)."""
-    out = [(tile, "M0 0H108V108H0Z", False, "")]
-    if icon_id in SCANLINES:
-        out.append((SCANLINES[icon_id], " ".join(rect(0, y, 108, 1.5) for y in range(0, 108, 4)), False, ""))
-    return out
+    """Background layers: the 108 tile as (fill, d, evenodd, transform)."""
+    return [(tile, "M0 0H108V108H0Z", False, "")]
 
 # ---- VectorDrawable writers ------------------------------------------------------------------
 NS = 'xmlns:android="http://schemas.android.com/apk/res/android"'

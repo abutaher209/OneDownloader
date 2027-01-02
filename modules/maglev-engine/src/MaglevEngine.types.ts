@@ -1817,10 +1817,12 @@ export interface MaglevEngineApi {
   getPermissionStatus(): Promise<NativePermissionStatus>;
   requestNotifications(): Promise<EngineResult>;
   openBatterySettings(): Promise<void>;
-  /** Launcher icon id now chosen. 'teal' when it cannot be read. */
+  /** Launcher icon id now chosen. '1d-red' when it cannot be read. */
   getAppIcon(): Promise<string>;
   /** Choose a launcher icon. Native applies it when the app leaves the foreground. Unknown id: INVALID_ARGUMENT. */
   setAppIcon(id: string): Promise<EngineResult>;
+  /** Pin a home-screen shortcut with the user's own picture as its icon (Android 8+). */
+  pinCustomLogoShortcut(path: string): Promise<EngineResult>;
   requestLegacyStorage(): Promise<EngineResult>;
   // Subtitles. These reject with an Error whose `code` is a SubtitleErrorCode.
   /** OpenSubtitles 64-bit hash of a finished video (POSIX path or SAF document URI). Errors: FILE_TOO_SMALL, NOT_FOUND, IO. */
@@ -2134,6 +2136,8 @@ export interface UpdateScheduleConfig {
   skippedVersion: string | null;
   wifiOnly: boolean;
   vpnOnly: boolean;
+  /** Post a notification when a new version is available. */
+  notify?: boolean;
 }
 /** A release the background check picked: the same fields as UpdateInfo in utils/update/check.ts. */
 export interface BackgroundRelease {

@@ -10,7 +10,7 @@
  * The 20 most recent releases, not `/releases/latest`: a newest release with a tag this version can't read, or with
  * no APK for this phone, must not hide an older one it can install. GitHub doesn't document the order, so we compare versions instead of taking the first.
  */
-const RELEASES_URL = ''; // One Downloader fork: self-update is disabled until Boss configures his own release repo.
+const RELEASES_URL = 'https://api.github.com/repos/abutaher209/OneDownloader/releases?per_page=20'; // Boss's own repo only, never upstream.
 const ISSUES_URL = ''; // One Downloader fork: no issue tracker configured.
 const CHECK_TIMEOUT_MS = 15_000;
 const NOTES_MAX_CHARS = 4000;
@@ -149,8 +149,8 @@ function chooseAsset(
   abi: Abi | null,
 ): { apkUrl: string; sha256: string; size: number } | null {
   if (!abi || !Array.isArray(assets)) return null;
-  const wanted = `OneDownloader-${tag}-${abi}.apk`;
-  const a = (assets as RawAsset[]).find((x) => x && x.name === wanted);
+  const names = [`OneDownloader-${tag}-${abi}.apk`, `app-${abi}-release.apk`, `OneDownloader-${tag}-universal.apk`, 'app-universal-release.apk'];
+  const a = names.map((n) => (assets as RawAsset[]).find((x) => x && x.name === n)).find(Boolean);
   if (!a || typeof a.browser_download_url !== 'string') return null;
   const d = typeof a.digest === 'string' ? /^sha256:([0-9a-fA-F]{64})$/.exec(a.digest) : null;
   if (!d) return null;

@@ -56,7 +56,7 @@ export function setPlayerOpen(open: boolean): void {
 }
 
 /** Where a copy that can't update itself gets the release build. */
-export const RELEASES_PAGE_URL = ''; // One Downloader fork: self-update disabled, no releases page configured.
+export const RELEASES_PAGE_URL = 'https://github.com/abutaher209/OneDownloader/releases';
 
 /**
  * What the last check said besides its find: why it offered nothing (`unverified`: the newest release's signed
@@ -209,6 +209,7 @@ async function readNet(): Promise<UpdateNet | null> {
 
 /** Posts a notice once per kind and version (`notifiedVersion`), so a restored update doesn't post again. */
 function notify(kind: 'available' | 'ready', version: string, file?: { path: string; sha256: string }) {
+  if (!getUpdatePrefs().updateNotify) return;
   const key = `${kind}:${version}`;
   if (getUpdatePrefs().notifiedVersion === key) return;
   updateUpdatePrefs({ notifiedVersion: key });
@@ -473,7 +474,7 @@ export async function syncUpdateSchedule(): Promise<void> {
   const r = rules();
   await maglevEngine
     .configureUpdates(
-      { autoCheck: p.updateAutoCheck, mode: p.updateMode, skippedVersion: p.skippedVersion, wifiOnly: r.wifiOnly, vpnOnly: r.vpnOnly },
+      { autoCheck: p.updateAutoCheck, mode: p.updateMode, skippedVersion: p.skippedVersion, wifiOnly: r.wifiOnly, vpnOnly: r.vpnOnly, notify: p.updateNotify },
       state.kind === 'waitingForWifi',
     )
     .catch(() => {});

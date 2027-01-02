@@ -38,12 +38,12 @@ import org.json.JSONObject
  */
 object UpdatePicker {
     private const val TAG = "MaglevUpdatePicker"
-    /** One Downloader fork: self-update disabled until Boss configures his own release repo (id + slug). */
+    /** Boss's own repo: updates come only from here, never upstream. */
     const val REPO_ID = 0L
     /** Its owner and name, for the github.com addresses of [checkViaGithub] and release pages. These can change on a rename. */
-    const val REPO_SLUG = ""
+    const val REPO_SLUG = "abutaher209/OneDownloader"
     private const val RELEASES_BASE = "https://github.com/$REPO_SLUG/releases"
-    const val LIST_URL = "https://api.github.com/repositories/$REPO_ID/releases?per_page=100"
+    const val LIST_URL = "https://api.github.com/repos/$REPO_SLUG/releases?per_page=100"
     /** Ten pages of 100 releases is far more than will ever be newer than an installed copy. */
     private const val MAX_PAGES = 10
     private const val NOTES_MAX_CHARS = 4000
@@ -257,8 +257,14 @@ object UpdatePicker {
      * Blocking; call off the main thread. Never throws.
      */
     fun check(context: Context, appVersion: String = versionName(context)): Result {
-        if (REPO_SLUG.isEmpty() || REPO_ID == 0L) return Result.Found(null, "none", null, emptySet())
+        if (REPO_SLUG.isEmpty()) return Result.Found(null, "none", null, emptySet())
         val c = context.applicationContext
+        // No Boss update-signing key is pinned yet: read Boss's GitHub releases directly (tags + GitHub
+        // digests). Finds are MODE_BACKUP, so they never install without a tap, and Android's same-signer
+        // check still decides whether the APK may update this copy.
+        if (UpdateKeys.pinned().isEmpty()) {
+            return try { checkUnsigned(c, appVersion, MODE_BACKUP) } catch (_: Throwable) { Result.Failed("NETWORK") }
+        }
         return try {
             checkSigned(c, appVersion)
         } catch (t: Throwable) {

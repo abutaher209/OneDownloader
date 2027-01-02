@@ -9,7 +9,7 @@ sponsor and update links belong to the original project, not this fork.
 
 <div align="center">
 
-<img src="assets/brand/readme-header.svg" alt="Maglev, an open-source Android app that downloads videos, files and torrents" width="100%">
+<img src="assets/brand/readme-header.svg" alt="One Downloader, an open-source Android app that downloads videos, files and torrents" width="100%">
 
 <p>
   <a href="#download"><strong>Download</strong></a> &middot;

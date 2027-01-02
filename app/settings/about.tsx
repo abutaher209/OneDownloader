@@ -141,23 +141,15 @@ export default function AboutSettings() {
           ) : null}
         </Card>
       </Section>
-      <Section title={aboutExtrasCopy.sections.community}>
+      <Section title={aboutExtrasCopy.sections.developer}>
         <Card>
-          {extra.homepage ? (
-            <ListRow
-              title={aboutExtrasCopy.website.title}
-              icon="network"
-              accessory={external}
-              onPress={() => openLink(extra.homepage!)}
-              accessibilityHint={aboutExtrasCopy.website.hint}
-            />
-          ) : null}
           <ListRow
-            title="Based on Maglev by Kaos"
-            subtitle="Original source code on GitHub (GPL-3.0)"
-            icon="code"
-            onPress={() => openLink(REPO_URL)}
-            accessibilityHint="Opens the original Maglev source code on GitHub"
+            title={aboutExtrasCopy.developer.title}
+            subtitle={aboutExtrasCopy.developer.subtitle}
+            icon="network"
+            accessory={external}
+            onPress={() => openLink(aboutExtrasCopy.developer.url)}
+            accessibilityHint={aboutExtrasCopy.developer.hint}
           />
         </Card>
       </Section>
@@ -178,6 +170,14 @@ export default function AboutSettings() {
             icon="file"
             onPress={() => router.push('/settings/licenses' as Href)}
             accessibilityHint={aboutExtrasCopy.licence.hint}
+          />
+          <ListRow
+            title="Based on Maglev by Kaos (GPL-3.0)"
+            subtitle="Original source code on GitHub"
+            icon="code"
+            accessory={external}
+            onPress={() => openLink(REPO_URL)}
+            accessibilityHint="Opens the original Maglev source code on GitHub"
           />
         </Card>
       </Section>

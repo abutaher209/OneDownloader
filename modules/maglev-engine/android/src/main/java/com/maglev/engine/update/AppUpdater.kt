@@ -499,8 +499,9 @@ object AppUpdater {
         if (abis.isNotEmpty() && abis.none { it in Build.SUPPORTED_ABIS }) return Refusal("no code for this phone's ABI", true)
         val own = signers(installed)
         if (own.isEmpty()) return Refusal("installed signer unreadable", false)
-        // Only a copy signed with a pinned release certificate (or one it rotated from) updates itself.
-        if (ReleaseSigner.check(context) != ReleaseSigner.RELEASE) return Refusal("not a release copy", false)
+        // A pinned release certificate, when one is set, must match. Until Boss pins his, the
+        // same-signer lineage check below is the guard: a differently signed APK never updates this copy.
+        if (ReleaseSigner.RELEASE_CERTS.isNotEmpty() && ReleaseSigner.check(context) != ReleaseSigner.RELEASE) return Refusal("not a release copy", false)
         val lineage = archiveLineage(pm, file.absolutePath, archive)
         if (lineage.isEmpty()) return Refusal("signer unreadable", false)
         // Key rotation: the archive's lineage holds the installed signer (API 28+ phones see the new key with history).

@@ -29,11 +29,10 @@ import { statsInk } from './ink';
 const H = 78;
 const BASE = 62;
 const RAIL_Y = 75;
-const TRAIN_H = 8;
-/** The mark is 44 view-box units tall and drawn 8 scene units tall; its body centre is at x = 71.5 of a view box that starts at 10. */
-const VS = 44 / TRAIN_H;
-const BODYC = (71.5 - 10) / VS;
-const TRAIN_TOP = RAIL_Y - (83.25 - 42) / VS;
+const TRAIN_H = 10;
+/** The owner's 1D tile is the day cursor, square, centred on the day. */
+const BODYC = TRAIN_H / 2;
+const TRAIN_TOP = RAIL_Y - TRAIN_H;
 const RUN_MS = 1200; // design-exception: the opening train run is a one-off showpiece, linear on purpose (the train moves at a steady speed)
 const DESIGN_W = 163;
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
@@ -326,20 +325,8 @@ export function PixelCity({ kind, buckets, busiest, selected, minIndex, peakHour
 
   const crisp = { shapeRendering: 'crispEdges' } as object;
   const trainH = Math.round(TRAIN_H * scale);
-  const trainW = trainH * MARK_RATIO;
-  const wagonN = wagonCount(finished, WAGON_CAP);
-  // The train and its wagons move as one: translate by the cursor (scene units) to the host's left edge.
+  const trainW = trainH;
   const move = useMemo(() => Animated.add(Animated.multiply(Animated.add(cx, -BODYC), scale), offsetX), [cx, scale, offsetX]);
-  const wagonD = useMemo(() => {
-    let deck = '';
-    let crate = '';
-    for (let w = 0; w < wagonN; w++) {
-      const x = 8 * (wagonN - 1 - w);
-      deck += rectD(x, 5, 7, 1) + rectD(x + 7, 4, 1, 1);
-      crate += frameD(x + 1, 0, 5, 5) + rectD(x + 2, 2, 3, 1);
-    }
-    return { deck, crate };
-  }, [wagonN]);
 
   return (
     <View onLayout={onLayout}>
@@ -384,19 +371,7 @@ export function PixelCity({ kind, buckets, busiest, selected, minIndex, peakHour
           ) : null}
           {width > 0 ? (
             <Animated.View style={[s.train, { top: TRAIN_TOP * scale, width: trainW, height: trainH, transform: [{ translateX: move }] }]} pointerEvents="none">
-              {wagonN > 0 ? (
-                <Svg
-                  width={8 * wagonN * scale}
-                  height={6 * scale}
-                  viewBox={`0 0 ${8 * wagonN} 6`}
-                  style={{ position: 'absolute', left: (BODYC - 16 - 8 * (wagonN - 1)) * scale, top: (68 - TRAIN_TOP) * scale }}
-                  {...crisp}
-                >
-                  <Path d={wagonD.deck} fill={ink.lineStrong} {...crisp} />
-                  <Path d={wagonD.crate} fill={ink.hi} {...crisp} />
-                </Svg>
-              ) : null}
-              <MaglevMark height={trainH} cruising={cruising && wagonN === 0} />
+              <MaglevMark height={trainH} cruising={cruising} />
             </Animated.View>
           ) : null}
         </View>

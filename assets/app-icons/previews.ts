@@ -5,33 +5,66 @@
 // the icons themselves, not to the app theme.
 
 const d0 = 'M0 0h108v108H0z';
-const d1 = 'M40 45h40v.75h1v.75h1v.75h1V48h1v.75h1v.75h1v.75h1V51h1v.75h1v.75h1v.75h1V54h1v.75h1v.75h1v.75h1V57h1v.75h1v.75h1v.75h1V60h1v.75h1v.75h1v.75h1V63h1v.75h1v.75h1v.75h1V66h1v.75h1v.75h1v.75h1V69h1v.75h1v.75h1v.75h1v3.25h-.75v1h-.75v.5H28v-5.5h8V66h27.4v-.75h-.6v-.75h-.6v-.75h-.6V63H61v-.75h-.6v-.75h-.6v-.75h-.6V60h-.6v-.75H58v-.75H36V54h19v-.75h-.6v-.75h-.6v-.75h-.6V51h-.6v-.75H52v-.75H40zm42.2 4.5v.375h1.2v.375h.95v.375h.7V51h.55v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4V54h.4v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4V57h.4v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4V60h.4v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4v.375h.4V63h.4v.375h.4v.375h.4v.375h.3v.375h.1v.375h-.05v.375h-.25v.375h-.5V66H81.7v-.375h-1.1v-.375h-.85v-.375h-.6V64.5h-.45v-.375h-.3v-.375h-.3v-.375h-.3V63h-.3v-.375h-.3v-.375h-.3v-.375h-.3V61.5h-.3v-.375H76v-.375h-.3v-.375h-.3V60h-.3v-.375h-.3v-.375h-.3v-.375h-.3V58.5h-.3v-.375h-.3v-.375h-.3v-.375H73V57h-.3v-.375h-.3v-.375h-.3v-.375h-.3V55.5h-.3v-.375h-.3v-.375h-.3v-.375h-.3V54h-.3v-.375H70v-.375h-.3v-.375h-.3V52.5h-.3v-.375h-.3v-.375h-.3v-.375h-.05V51h.05v-.375h.15v-.375H69v-.375h.6V49.5z';
-const d2 = 'M16 46.5h21V48H16zm-6 9h23V57H10zm8 12h15V69H18zM12 73h13v1.5H12z';
-const d3 = 'M20 79.5h9v1.25h-9zm14 0h33v1.25h1.5V82H70v1.25H40.5V82H36v-1.25h-2zm37 0h41.5v1.25H111V82h-2.5v1.25h-34V82h-2v-1.25H71z';
-const d4 = 'M28 34.5h3.25v-3.25h3.25V28h39v3.25h3.25v3.25H80v39h-3.25v3.25H73.5V80h-39v-3.25h-3.25V73.5H28z';
-const d5 = 'M34.5 37.75h3.25V34.5h32.5v3.25h3.25V67h-3.25v3.25h-32.5V67H34.5z';
-const d6 = 'M41 41h6.5v3.25h3.25v3.25h6.5v-3.25h3.25V41H67v22.75h-6.5v-13h-3.25V54h-6.5v-3.25H47.5v13H41z';
-const d7 = 'M31.25 37.75h3.25V34.5h3.25v-3.25h32.5v3.25h3.25v3.25h3.25v32.5H73.5v3.25h-3.25v3.25h-32.5V73.5H34.5v-3.25h-3.25z';
-const d8 = 'M0 0h2v1h1v1h2V1h1V0h2v7H6V3H5v1H3V3H2v4H0z';
-const d9 = 'M40 45h8v4.5h-8zm-4 9h8v4.5h-8zm0 12h8v4.5h-8zm-8 4.5h8V76h-8z';
-const d10 = 'M-4 46.5h41V48H-4z';
-const d11 = 'M-20.5 46.5H-4V48h-16.5z';
-const d12 = 'M-28.5 46.5h6V48h-6z';
-const d13 = 'M-12 55.5h45V57h-45z';
-const d14 = 'M-30 55.5h18V57h-18z';
-const d15 = 'M4 67.5h29V69H4z';
-const d16 = 'M-7.5 67.5H4V69H-7.5z';
-const d17 = 'M0 67.5h6V69H0z';
-const d18 = 'M-.5 73H25v1.5H-.5z';
-const d19 = 'M-10.5 73h10v1.5h-10z';
-const d20 = 'M0 0h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0zm0 4h108v1.5H0z';
+const d1 = 'M30 44L48 34v42H37V50l-7 5z';
+const d2 = 'M59 34h4v28h5l-7 14L54 62h5z';
+const d3 = 'M38 30l42 24L38 44z';
+const d4 = 'M38 40l34 14L38 52z';
+const d5 = 'M38 50l26 4l-26 8z';
+const d6 = 'M38 58l32 -2L38 72z';
+const d7 = 'M38 66L80 54L38 78z';
+const d8 = 'M0 1h1v2h3V1H1V0h3v1h1v6H4V4H1v3H0z';
+const d9 = 'M0 0h4v1H1v2h3v1H1v2h3v1H0zm4 1h1v2H4zm0 3h1v2H4z';
+const d10 = 'M0 1h1v5H0zM1 0h3v1H1zm0 6h3v1H1zM4 1h1v1H4zm0 4h1v1H4z';
+const d11 = 'M0 0h3v1H1v5h2v1H0zm3 1h1v1H3zm0 4h1v1H3zM4 2h1v3H4z';
+const d12 = 'M0 0h5v1H1v2h3v1H1v2h4v1H0z';
+const d13 = 'M0 0h5v1H1v2h3v1H1v3H0z';
+const d14 = 'M0 1h1v5H0zM1 0h3v1H1zm0 6h3V4H2V3h3v4H1zM4 1h1v1H4z';
+const d15 = 'M0 0h1v3h3V0h1v7H4V4H1v3H0z';
+const d16 = 'M1 0h3v1H3v5h1v1H1V6h1V1H1z';
+const d17 = 'M0 5h1v1H0zm1 1h2v1H1zM2 0h3v1H4v5H3V1H2z';
+const d18 = 'M0 0h1v3h1v1H1v3H0zm2 2h1v1H2zm0 2h1v1H2zM3 1h1v1H3zm0 4h1v1H3zM4 0h1v1H4zm0 6h1v1H4z';
+const d19 = 'M0 0h1v6h4v1H0z';
+const d20 = 'M0 0h1v1h1v1H1v5H0zm2 2h1v2H2zM3 1h1V0h1v7H4V2H3z';
+const d21 = 'M0 0h1v1h1v1H1v5H0zm2 2h1v1H2zm1 1h1V0h1v7H4V4H3z';
+const d22 = 'M0 1h1v5H0zM1 0h3v1H1zm0 6h3v1H1zM4 1h1v5H4z';
+const d23 = 'M0 0h4v1H1v2h3v1H1v3H0zm4 1h1v2H4z';
+const d24 = 'M0 1h1v5H0zM1 0h3v1H1zm0 6h2v1H1zM2 4h1v1H2zm1 1h1v1H3zM4 1h1v4H4zm0 5h1v1H4z';
+const d25 = 'M0 0h4v1H1v2h3v1H3v1H2V4H1v3H0zm3 5h1v1H3zM4 1h1v2H4zm0 5h1v1H4z';
+const d26 = 'M0 1h1v2H0zm0 5h4v1H0zM1 0h4v1H1zm0 3h3v1H1zm3 1h1v2H4z';
+const d27 = 'M0 0h5v1H3v6H2V1H0z';
+const d28 = 'M0 0h1v6H0zm1 6h3v1H1zM4 0h1v6H4z';
+const d29 = 'M0 0h1v5H0zm1 5h1v1H1zm1 1h1v1H2zM3 5h1v1H3zM4 0h1v5H4z';
+const d30 = 'M0 0h1v5h1v1H1v1H0zm2 3h1v2H2zm1 2h1V0h1v7H4V6H3z';
+const d31 = 'M0 0h1v1H0zm0 6h1v1H0zM1 1h1v1H1zm0 4h1v1H1zM2 2h1v3H2zM3 1h1v1H3zm0 4h1v1H3zM4 0h1v1H4zm0 6h1v1H4z';
+const d32 = 'M0 0h1v1H0zm1 1h1v1H1zm1 1h1v5H2zM3 1h1v1H3zM4 0h1v1H4z';
+const d33 = 'M0 0h5v2H4v1H3v1H2v1H1v1h4v1H0V5h1V4h1V3h1V2h1V1H0z';
+const d34 = 'M0 1h1v3h1v1H1v1H0zM1 0h3v1H1zm0 6h3v1H1zM2 3h1v1H2zM3 2h1V1h1v5H4V3H3z';
+const d35 = 'M1 1h1V0h1v6h1v1H1V6h1V2H1z';
+const d36 = 'M0 1h1v1H0zm0 4h1v1h4v1H0zM1 0h3v1H1zm0 4h1v1H1zM2 3h2v1H2zM4 1h1v2H4z';
+const d37 = 'M0 0h4v1H0zm0 6h4v1H0zM1 3h3v1H1zM4 1h1v2H4zm0 3h1v2H4z';
+const d38 = 'M0 3h1v1h2V2H2v1H1V2h1V1h1V0h1v4h1v1H4v2H3V5H0z';
+const d39 = 'M0 0h5v1H1v1h3v1H0zm0 5h1v1H0zm1 1h3v1H1zM4 3h1v3H4z';
+const d40 = 'M0 1h1v2h3v1H1v2H0zM1 0h3v1H1zm0 6h3v1H1zM4 4h1v2H4z';
+const d41 = 'M0 0h5v2H4v1H3v1H2v3H1V4h1V3h1V2h1V1H0z';
+const d42 = 'M0 1h1v2H0zm0 3h1v2H0zM1 0h3v1H1zm0 3h3v1H1zm0 3h3v1H1zM4 1h1v2H4zm0 3h1v2H4z';
+const d43 = 'M0 1h1v2H0zM1 0h3v1H1zm0 3h3V1h1v5H4v1H1V6h3V4H1z';
+const d44 = 'M1 1h1V0h1v6h1v1H1V6h1V2H1zm5 0h1v2H6zm0 5h4v1H6zM7 0h4v1H7zm0 3h3v1H7zm3 1h1v2h-1zm2 -4h5v1h-2v6h-1V1h-2z';
+const d45 = 'M0 1h1v1H0zm0 4h1v1h4v1H0zM1 0h3v1H1zm0 4h1v1H1zM2 3h2v1H2zM4 1h1v2H4zM6 0h1v1h1v1H7v5H6zm2 2h1v1H8zm1 1h1V0h1v7h-1V4H9zm3 -3h3v1h-2v5h2v1h-3zm3 1h1v1h-1zm0 4h1v1h-1zm1 -3h1v3h-1z';
+const d46 = 'M0 0h4v1H0zm0 6h4v1H0zM1 3h3v1H1zM4 1h1v2H4zm0 3h1v2H4zM6 0h4v1H7v2h3v1H9v1H8V4H7v3H6zm3 5h1v1H9zm1 -4h1v2h-1zm0 5h1v1h-1zm2 -6h3v1h-2v5h2v1h-3zm3 1h1v1h-1zm0 4h1v1h-1zm1 -3h1v3h-1z';
+const d47 = 'M0 3h1v1h2V2H2v1H1V2h1V1h1V0h1v4h1v1H4v2H3V5H0zM6 0h5v1H9v6H8V1H6zm6 0h1v3h3V0h1v7h-1V4h-3v3h-1z';
+const d48 = 'M0 0h5v1H1v1h3v1H0zm0 5h1v1H0zm1 1h3v1H1zM4 3h1v3H4zM6 0h5v1H9v6H8V1H6zm6 0h1v3h3V0h1v7h-1V4h-3v3h-1z';
+const d49 = 'M0 1h1v2h3v1H1v2H0zM1 0h3v1H1zm0 6h3v1H1zM4 4h1v2H4zM6 0h5v1H9v6H8V1H6zm6 0h1v3h3V0h1v7h-1V4h-3v3h-1z';
+const d50 = 'M0 0h5v2H4v1H3v1H2v3H1V4h1V3h1V2h1V1H0zm6 0h5v1H9v6H8V1H6zm6 0h1v3h3V0h1v7h-1V4h-3v3h-1z';
+const d51 = 'M0 1h1v2H0zm0 3h1v2H0zM1 0h3v1H1zm0 3h3v1H1zm0 3h3v1H1zM4 1h1v2H4zm0 3h1v2H4zM6 0h5v1H9v6H8V1H6zm6 0h1v3h3V0h1v7h-1V4h-3v3h-1z';
+const d52 = 'M0 1h1v2H0zM1 0h3v1H1zm0 3h3V1h1v5H4v1H1V6h3V4H1zM6 0h5v1H9v6H8V1H6zm6 0h1v3h3V0h1v7h-1V4h-3v3h-1z';
+const d53 = 'M1 1h1V0h1v6h1v1H1V6h1V2H1zm5 0h1v3h1v1H7v1H6zM7 0h3v1H7zm0 6h3v1H7zM8 3h1v1H8zM9 2h1V1h1v5h-1V3H9zm3 -2h5v1h-2v6h-1V1h-2zm6 0h1v3h3V0h1v7h-1V4h-3v3h-1z';
 
-const t0 = 'translate(16.628 15.656) scale(0.5980)';
-const t1 = 'translate(32.175 34.903) scale(5.4562)';
-const t2 = 'translate(-57.750 -26.125) scale(1.2500)';
-const t3 = 'translate(12.421 14.500) scale(0.6160) translate(-15 0)';
-const t4 = 'translate(12.421 14.500) scale(0.6160) translate(-7.5 0)';
-const t5 = 'translate(12.421 14.500) scale(0.6160)';
+const t0 = 'translate(4.32 4.32) scale(0.92)';
+const t1 = 'translate(-6 8) scale(0.82)';
+const t2 = 'translate(20 8) scale(0.82)';
+const t3 = 'translate(36.8571 30) scale(6.85714)';
+const t4 = 'translate(19 39.5882) scale(4.11765)';
+const t5 = 'translate(19 43.3478) scale(3.04348)';
 
 /** One filled path: [fill, path data, evenodd, optional SVG transform]. */
 export type PreviewLayer = readonly [fill: string, d: string, evenOdd: boolean, transform?: string];
@@ -40,131 +73,265 @@ export type PreviewLayer = readonly [fill: string, d: string, evenOdd: boolean, 
 export const APP_ICON_PREVIEW_VIEWBOX = '18 18 72 72';
 
 export const APP_ICON_PREVIEWS: Readonly<Record<string, readonly PreviewLayer[]>> = {
-  'teal': [
-    ['#0B2A30', d0, false],
-    ['#A5FB48', 'M64 28H52L42 40v6h10v10h12z', false],
-    ['#01E5EF', 'M45 56h26L58 68zM38 71h4v3h32v-3h4v7H38zM28 44h14v3H28zM32 50h10v3H32z', false],
+  '1d-red': [
+    ['#E30613', d0, false],
+    ['#FFFFFF', d1, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
-  'all-dark': [
-    ['#05070A', d0, false],
-    ['#A5FB48', d1, true, t0],
-    ['#01E5EF', d2, false, t0],
-    ['#01E5EF', d3, false, t0],
+  '1d-yellow': [
+    ['#FFC400', d0, false],
+    ['#FFFFFF', d1, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
-  'lime': [
-    ['#A5FB48', d0, false],
-    ['#0B2A30', d1, true, t0],
-    ['#00626B', d2, false, t0],
-    ['#00626B', d3, false, t0],
+  '1d-orange': [
+    ['#F26522', d0, false],
+    ['#FFFFFF', d1, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
-  'cyan': [
-    ['#01E5EF', d0, false],
-    ['#0B2A30', d1, true, t0],
-    ['#05070A', d2, false, t0],
-    ['#05070A', d3, false, t0],
+  '1d-green': [
+    ['#1FA84A', d0, false],
+    ['#FFFFFF', d1, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
-  'mono': [
-    ['#0D1117', d0, false],
-    ['#8B949E', d1, true, t0],
-    ['#8B949E', d2, false, t0],
-    ['#8B949E', d3, false, t0],
+  '1d-teal': [
+    ['#008C94', d0, false],
+    ['#FFFFFF', d1, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
-  'mono-black': [
-    ['#05070A', d0, false],
-    ['#E9EEF2', d1, true, t0],
-    ['#E9EEF2', d2, false, t0],
-    ['#E9EEF2', d3, false, t0],
+  '1d-cyan': [
+    ['#00A9CE', d0, false],
+    ['#FFFFFF', d1, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
-  'mono-white': [
-    ['#F3F4F1', d0, false],
-    ['#05070A', d1, true, t0],
-    ['#05070A', d2, false, t0],
-    ['#05070A', d3, false, t0],
+  '1d-blue': [
+    ['#1450C8', d0, false],
+    ['#FFFFFF', d1, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
-  'mono-gray': [
-    ['#8B949E', d0, false],
-    ['#05070A', d1, true, t0],
-    ['#05070A', d2, false, t0],
-    ['#05070A', d3, false, t0],
+  '1d-purple': [
+    ['#6C2BD9', d0, false],
+    ['#FFFFFF', d1, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
-  'm-keycap-teal': [
-    ['#0B2A30', d0, false],
-    ['#5E9A1F', d4, false],
-    ['#A5FB48', d5, false],
-    ['#0B2A30', d6, false],
+  '1d-pink': [
+    ['#E93A8B', d0, false],
+    ['#FFFFFF', d1, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
-  'm-keycap-lime': [
-    ['#A5FB48', d0, false],
-    ['#05070A', d4, false],
-    ['#123B42', d7, false],
-    ['#0B2A30', d5, false],
-    ['#A5FB48', d6, false],
+  '1d-black': [
+    ['#111111', d0, false],
+    ['#FFFFFF', d1, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
-  'm-keycap-light': [
-    ['#E7ECE3', d0, false],
-    ['#0B2A30', d4, false],
-    ['#B9C6B6', d7, false],
-    ['#FFFFFF', d5, false],
-    ['#0B2A30', d6, false],
+  '1d-white': [
+    ['#FFFFFF', d0, false],
+    ['#E30613', d1, false, t0],
+    ['#E30613', d2, false, t0],
   ],
-  'm-keycap-mono': [
-    ['#1F2937', d0, false],
-    ['#9AA3AD', d4, false],
-    ['#E6EAEE', d5, false],
-    ['#05070A', d6, false],
+  '1d-gray': [
+    ['#6B7280', d0, false],
+    ['#FFFFFF', d1, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
-  'm-keycap-cyan': [
-    ['#05070A', d0, false],
-    ['#008C94', d4, false],
-    ['#01E5EF', d5, false],
-    ['#05070A', d6, false],
+  'play-purple': [
+    ['#2A065A', d0, false],
+    ['#FF2E9A', d3, false, t0],
+    ['#FF7AC3', d4, false, t0],
+    ['#8B3DFF', d5, false, t0],
+    ['#FFC24D', d6, false, t0],
+    ['#FF2E9A', d7, false, t0],
   ],
-  'm-bare-lime': [
-    ['#A5FB48', d0, false],
-    ['#05070A', d8, false, t1],
+  'play-1-purple': [
+    ['#1B0440', d0, false],
+    ['#FFFFFF', d1, false, t1],
+    ['#FF2E9A', d3, false, t2],
+    ['#FF7AC3', d4, false, t2],
+    ['#8B3DFF', d5, false, t2],
+    ['#FFC24D', d6, false, t2],
+    ['#FF2E9A', d7, false, t2],
   ],
-  'm-bare-teal': [
-    ['#0B2A30', d0, false],
-    ['#A5FB48', d8, false, t1],
+  'letter-a': [
+    ['#E30613', d0, false],
+    ['#FFFFFF', d8, false, t3],
   ],
-  'm-bare-mono': [
-    ['#05070A', d0, false],
-    ['#E9EEF2', d8, false, t1],
+  'letter-b': [
+    ['#F26522', d0, false],
+    ['#FFFFFF', d9, false, t3],
   ],
-  'nose': [
-    ['#0B2A30', d0, false],
-    ['#A5FB48', d1, true, t2],
-    ['#01E5EF', d3, false, t2],
-    ['#01E5EF', d2, false, t2],
+  'letter-c': [
+    ['#FFC400', d0, false],
+    ['#FFFFFF', d10, false, t3],
   ],
-  'dash': [
-    ['#05070A', d0, false],
-    ['#3B5A1F', d9, false, t3],
-    ['#65992F', d9, false, t4],
-    ['#01E5EF', d10, false, t5],
-    ['#036B71', d11, false, t5],
-    ['#038C93', d12, false, t5],
-    ['#01E5EF', d13, false, t5],
-    ['#036B71', d14, false, t5],
-    ['#01E5EF', d15, false, t5],
-    ['#036B71', d16, false, t5],
-    ['#04555A', d17, false, t5],
-    ['#01E5EF', d18, false, t5],
-    ['#036B71', d19, false, t5],
-    ['#A5FB48', d1, true, t5],
-    ['#01E5EF', d3, false, t5],
+  'letter-d': [
+    ['#1FA84A', d0, false],
+    ['#FFFFFF', d11, false, t3],
   ],
-  'crt': [
-    ['#06140B', d0, false],
-    ['#0B2214', d20, false],
-    ['#4DFF7C', d1, true, t0],
-    ['#22B455', d2, false, t0],
-    ['#22B455', d3, false, t0],
+  'letter-e': [
+    ['#008C94', d0, false],
+    ['#FFFFFF', d12, false, t3],
   ],
-  'amber': [
-    ['#1A1206', d0, false],
-    ['#FFB000', d1, true, t0],
-    ['#FF7A1A', d2, false, t0],
-    ['#FF7A1A', d3, false, t0],
+  'letter-f': [
+    ['#00A9CE', d0, false],
+    ['#FFFFFF', d13, false, t3],
+  ],
+  'letter-g': [
+    ['#1450C8', d0, false],
+    ['#FFFFFF', d14, false, t3],
+  ],
+  'letter-h': [
+    ['#6C2BD9', d0, false],
+    ['#FFFFFF', d15, false, t3],
+  ],
+  'letter-i': [
+    ['#E93A8B', d0, false],
+    ['#FFFFFF', d16, false, t3],
+  ],
+  'letter-j': [
+    ['#111111', d0, false],
+    ['#FFFFFF', d17, false, t3],
+  ],
+  'letter-k': [
+    ['#0F766E', d0, false],
+    ['#FFFFFF', d18, false, t3],
+  ],
+  'letter-l': [
+    ['#B45309', d0, false],
+    ['#FFFFFF', d19, false, t3],
+  ],
+  'letter-m': [
+    ['#BE185D', d0, false],
+    ['#FFFFFF', d20, false, t3],
+  ],
+  'letter-n': [
+    ['#1D4ED8', d0, false],
+    ['#FFFFFF', d21, false, t3],
+  ],
+  'letter-o': [
+    ['#15803D', d0, false],
+    ['#FFFFFF', d22, false, t3],
+  ],
+  'letter-p': [
+    ['#7C2D12', d0, false],
+    ['#FFFFFF', d23, false, t3],
+  ],
+  'letter-q': [
+    ['#E30613', d0, false],
+    ['#FFFFFF', d24, false, t3],
+  ],
+  'letter-r': [
+    ['#F26522', d0, false],
+    ['#FFFFFF', d25, false, t3],
+  ],
+  'letter-s': [
+    ['#FFC400', d0, false],
+    ['#FFFFFF', d26, false, t3],
+  ],
+  'letter-t': [
+    ['#1FA84A', d0, false],
+    ['#FFFFFF', d27, false, t3],
+  ],
+  'letter-u': [
+    ['#008C94', d0, false],
+    ['#FFFFFF', d28, false, t3],
+  ],
+  'letter-v': [
+    ['#00A9CE', d0, false],
+    ['#FFFFFF', d29, false, t3],
+  ],
+  'letter-w': [
+    ['#1450C8', d0, false],
+    ['#FFFFFF', d30, false, t3],
+  ],
+  'letter-x': [
+    ['#6C2BD9', d0, false],
+    ['#FFFFFF', d31, false, t3],
+  ],
+  'letter-y': [
+    ['#E93A8B', d0, false],
+    ['#FFFFFF', d32, false, t3],
+  ],
+  'letter-z': [
+    ['#111111', d0, false],
+    ['#FFFFFF', d33, false, t3],
+  ],
+  'number-0': [
+    ['#00A9CE', d0, false],
+    ['#FFFFFF', d34, false, t3],
+  ],
+  'number-1': [
+    ['#1450C8', d0, false],
+    ['#FFFFFF', d35, false, t3],
+  ],
+  'number-2': [
+    ['#6C2BD9', d0, false],
+    ['#FFFFFF', d36, false, t3],
+  ],
+  'number-3': [
+    ['#E93A8B', d0, false],
+    ['#FFFFFF', d37, false, t3],
+  ],
+  'number-4': [
+    ['#111111', d0, false],
+    ['#FFFFFF', d38, false, t3],
+  ],
+  'number-5': [
+    ['#0F766E', d0, false],
+    ['#FFFFFF', d39, false, t3],
+  ],
+  'number-6': [
+    ['#B45309', d0, false],
+    ['#FFFFFF', d40, false, t3],
+  ],
+  'number-7': [
+    ['#BE185D', d0, false],
+    ['#FFFFFF', d41, false, t3],
+  ],
+  'number-8': [
+    ['#1D4ED8', d0, false],
+    ['#FFFFFF', d42, false, t3],
+  ],
+  'number-9': [
+    ['#15803D', d0, false],
+    ['#FFFFFF', d43, false, t3],
+  ],
+  'ordinal-1st': [
+    ['#111111', d0, false],
+    ['#FFFFFF', d44, false, t4],
+  ],
+  'ordinal-2nd': [
+    ['#0F766E', d0, false],
+    ['#FFFFFF', d45, false, t4],
+  ],
+  'ordinal-3rd': [
+    ['#B45309', d0, false],
+    ['#FFFFFF', d46, false, t4],
+  ],
+  'ordinal-4th': [
+    ['#BE185D', d0, false],
+    ['#FFFFFF', d47, false, t4],
+  ],
+  'ordinal-5th': [
+    ['#1D4ED8', d0, false],
+    ['#FFFFFF', d48, false, t4],
+  ],
+  'ordinal-6th': [
+    ['#15803D', d0, false],
+    ['#FFFFFF', d49, false, t4],
+  ],
+  'ordinal-7th': [
+    ['#7C2D12', d0, false],
+    ['#FFFFFF', d50, false, t4],
+  ],
+  'ordinal-8th': [
+    ['#E30613', d0, false],
+    ['#FFFFFF', d51, false, t4],
+  ],
+  'ordinal-9th': [
+    ['#F26522', d0, false],
+    ['#FFFFFF', d52, false, t4],
+  ],
+  'ordinal-10th': [
+    ['#FFC400', d0, false],
+    ['#FFFFFF', d53, false, t5],
   ],
 };

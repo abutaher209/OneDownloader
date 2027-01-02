@@ -4,8 +4,7 @@ import Animated, { SharedValue, useAnimatedStyle } from 'react-native-reanimated
 import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, radius, spacing, type } from '../../constants/theme';
-import { MARK_BODY, MARK_LINES } from '../brand/markPaths';
-import { useMarkInk } from '../brand/MaglevMark';
+import { MaglevMark, useMarkInk } from '../brand/MaglevMark';
 import { BADGE, CQ_PER_U, HIGHLIGHT_MOTION as M, RAIL, STATION_CQ } from './timing';
 import { badgeParts, burstLayout, type Particle } from './burst';
 import { TRACK, burstAt, dustAt, flashAt, railLitAt, railStarts, sparkAt, speedAt, stampAt, trainDip, trainX } from './timeline';
@@ -65,14 +64,8 @@ export function Station({ version, clock, cq }: { version: string; clock: Shared
           ))}
           <Animated.View style={[s.train, trainStyle]}>
             <Animated.View style={[StyleSheet.absoluteFill, bobStyle]}>
-              <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: SPEED_ORIGIN }, speedStyle]}>
-                <Svg width="100%" height="100%" viewBox={TRAIN_VIEWBOX}>
-                  <Path d={MARK_LINES} fill={ink.lines} />
-                </Svg>
-              </Animated.View>
-              <Svg width="100%" height="100%" viewBox={TRAIN_VIEWBOX}>
-                <Path d={MARK_BODY} fill={ink.body} fillRule="evenodd" />
-              </Svg>
+              
+              <View style={{ alignSelf: 'center' }}><MaglevMark height={TRAIN_H * u} /></View>
             </Animated.View>
           </Animated.View>
         </View>

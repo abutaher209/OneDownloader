@@ -26,9 +26,9 @@ import java.security.MessageDigest
  * https://developer.android.com/reference/android/content/pm/Signature#toByteArray()
  */
 object ReleaseSigner {
-    val RELEASE_CERTS: Set<String> = setOf(
-        "c8e15bd47fb39fb2248d8b501a677e61be564d52ba535e31a1608564e35df3c4",
-    )
+    // No release certificate pinned yet (Boss's keystore comes with the first permanent release).
+    // Empty means "unknown", never "foreign": Android's same-signer check still guards every install.
+    val RELEASE_CERTS: Set<String> = emptySet()
 
     const val RELEASE = "release"
     const val FOREIGN = "foreign"
@@ -45,6 +45,7 @@ object ReleaseSigner {
         cached?.let { return it }
         val certs = try { installedCerts(context) } catch (e: Exception) { null }
         val answer = when {
+            RELEASE_CERTS.isEmpty() -> UNKNOWN
             certs == null || certs.digests.isEmpty() -> UNKNOWN
             // Several signers make one identity: every one of them must be the release key.
             certs.allRequired && certs.digests.all { it in RELEASE_CERTS } -> RELEASE

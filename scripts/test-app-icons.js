@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Launcher icon picker (Settings > Appearance > App icon): the 20 ids must agree everywhere.
+// Launcher icon picker (Settings > Appearance > App icon): the 12 ids must agree everywhere.
 // Checks constants/appIcons.ts, scripts/build-app-icons.py, assets/app-icons (generated), previews.ts,
 // plugins/withAppIcons.js (and its manifest transform on a fixture), AppIconManager.kt, the TS bridge,
 // the copy, and that the picker renders on Android only.
@@ -22,26 +22,22 @@ function check(name, cond, extra) {
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-const OWNER_IDS = [
-  'teal', 'all-dark', 'lime', 'cyan', 'mono', 'mono-black', 'mono-white', 'mono-gray',
-  'm-keycap-teal', 'm-keycap-lime', 'm-keycap-light', 'm-keycap-mono', 'm-keycap-cyan',
-  'm-bare-lime', 'm-bare-teal', 'm-bare-mono', 'nose', 'dash', 'crt', 'amber',
-];
+const OWNER_IDS = ['1d-red', '1d-yellow', '1d-orange', '1d-green', '1d-teal', '1d-cyan', '1d-blue', '1d-purple', '1d-pink', '1d-black', '1d-white', '1d-gray', 'play-purple', 'play-1-purple', 'letter-a', 'letter-b', 'letter-c', 'letter-d', 'letter-e', 'letter-f', 'letter-g', 'letter-h', 'letter-i', 'letter-j', 'letter-k', 'letter-l', 'letter-m', 'letter-n', 'letter-o', 'letter-p', 'letter-q', 'letter-r', 'letter-s', 'letter-t', 'letter-u', 'letter-v', 'letter-w', 'letter-x', 'letter-y', 'letter-z', 'number-0', 'number-1', 'number-2', 'number-3', 'number-4', 'number-5', 'number-6', 'number-7', 'number-8', 'number-9', 'ordinal-1st', 'ordinal-2nd', 'ordinal-3rd', 'ordinal-4th', 'ordinal-5th', 'ordinal-6th', 'ordinal-7th', 'ordinal-8th', 'ordinal-9th', 'ordinal-10th'];
 const rid = (id) => id.replace(/-/g, '_');
 
 async function main() {
   // ---- constants
   const consts = await import('../constants/appIcons.ts');
   const ids = consts.APP_ICONS.map((i) => i.id);
-  check('constants list the 20 icon ids in order', same(ids, OWNER_IDS), ids.join(','));
-  check('every icon has a name and a group', consts.APP_ICONS.every((i) => i.name && ['train', 'm', 'extra'].includes(i.group)));
-  check('default icon is teal and first', consts.DEFAULT_APP_ICON === 'teal' && ids[0] === 'teal');
+  check('constants list the 60 icon ids in order', same(ids, OWNER_IDS), ids.join(','));
+  check('every icon has a name and a group', consts.APP_ICONS.every((i) => i.name && ['1d','play','letter','number','ordinal'].includes(i.group)));
+  check('default icon is 1d-red and first', consts.DEFAULT_APP_ICON === '1d-red' && ids[0] === '1d-red');
   check('ids are unique', new Set(ids).size === ids.length);
 
   // ---- generator
   const gen = read('scripts/build-app-icons.py');
   const genBlock = gen.slice(gen.indexOf('ICONS = ['), gen.indexOf('IDS = ['));
-  const genIds = [...genBlock.matchAll(/^\s*\("([a-z-]+)",/gm)].map((m) => m[1]);
+  const genIds = [...genBlock.matchAll(/^\s*\("([a-z0-9-]+)",/gm)].map((m) => m[1]);
   check('generator builds the same ids in order', same(genIds, OWNER_IDS), genIds.join(','));
   check('generator writes VectorDrawables, not PNGs', gen.includes('<vector') && !/\.png/.test(gen.replace(/#.*$/gm, '')));
 
@@ -80,7 +76,7 @@ async function main() {
     const legacy = read(`${res}/${legacyFile}`);
     check(`${id}: API 24-25 icon is one 48dp vector over a 72 viewport`, /<vector/.test(legacy) && /android:width="48dp"/.test(legacy) && /android:viewportWidth="72"/.test(legacy));
   }
-  check('monochrome drawables are shared per shape (6 shapes for 20 icons)', monoSeen.size === 6, [...monoSeen].join(','));
+  check('monochrome drawables cover every shape', monoSeen.size === 49, [...monoSeen].join(','));
   const allFiles = ['drawable', 'mipmap-anydpi', 'mipmap-anydpi-v26', 'values'].flatMap((d) => fs.readdirSync(path.join(root, res, d)).map((f) => `${d}/${f}`));
   const orphans = allFiles.filter((f) => !used.has(f));
   check('every generated resource is used by some icon, none is left over', orphans.length === 0, orphans.join(','));
@@ -91,7 +87,7 @@ async function main() {
   // ---- previews.ts
   const pv = await import('../assets/app-icons/previews.ts');
   check('previews cover the same ids in order', same(Object.keys(pv.APP_ICON_PREVIEWS), OWNER_IDS));
-  check('every preview has a tile and artwork layers', OWNER_IDS.every((id) => pv.APP_ICON_PREVIEWS[id].length >= 3 || id.startsWith('m-bare')));
+  check('every preview has a tile and artwork layers', OWNER_IDS.every((id) => pv.APP_ICON_PREVIEWS[id].length >= 2));
   check('preview layers are [fill, path, evenodd, transform?]', OWNER_IDS.every((id) => pv.APP_ICON_PREVIEWS[id].every(([f, d, e, t]) => /^#[0-9A-F]{6}$/.test(f) && /^M[\d. HVhvMmLlZz-]+$/.test(d) && typeof e === 'boolean' && (t === undefined || /^(translate\([-\d. ]+\) ?|scale\([-\d. ]+\) ?)+$/.test(t)))));
   const dupShapes = new Set(); let layerCount = 0;
   for (const id of OWNER_IDS) for (const l of pv.APP_ICON_PREVIEWS[id]) { layerCount++; dupShapes.add(l[1]); }
@@ -125,14 +121,16 @@ async function main() {
     check('share checks recognize abbreviated Android components',
       screen('com.onedownloader', 'com.onedownloader/.OpenWebLink') === 'link' &&
       screen('com.onedownloader', 'com.onedownloader/com.maglev.engine.share.QuickShareActivity') === 'link' &&
-      screen('com.onedownloader', 'com.onedownloader/.OneDownloaderIcon_all_dark') === 'app');
+      screen('com.onedownloader', 'com.onedownloader/.OneDownloaderIcon_1d_blue') === 'app');
     check('only the requested package and registered launcher aliases count',
-      screen('com.onedownloader.pr', 'com.onedownloader.pr/com.onedownloader.OneDownloaderIcon_teal') === 'app' &&
+      screen('com.onedownloader.pr', 'com.onedownloader.pr/com.onedownloader.OneDownloaderIcon_1d_red') === 'app' &&
       screen('com.onedownloader.pr', 'com.onedownloader.pr/com.onedownloader.OneDownloaderIcon_fake') === 'closed' &&
       screen('com.onedownloader.pr', 'com.onedownloader/.OpenWebLink') === 'closed');
   }
   check('plugin lists the same ids in order', same(plugin.ICON_IDS, OWNER_IDS));
-  check('plugin default is teal', plugin.DEFAULT_ICON === 'teal');
+  check('plugin default is 1d-red', plugin.DEFAULT_ICON === '1d-red');
+  check('plugin copies every monochrome drawable the adaptive icons name',
+    [...monoSeen].every((m) => plugin.wantedFiles().has(`${m}.xml`)), [...monoSeen].join(','));
   check('app.json registers the plugin', JSON.parse(read('app.json')).expo.plugins.includes('./plugins/withAppIcons.js'));
 
   const filter = (action, cats, data) => ({
@@ -169,13 +167,13 @@ async function main() {
   check('MainActivity keeps the VIEW and share filters', same(actions, ['android.intent.action.VIEW', 'android.intent.action.SEND', 'android.intent.action.SEND_MULTIPLE']));
   check('other activities are untouched', app.activity.some((a) => a.$['android:name'] === '.OtherActivity'));
   const aliases = app['activity-alias'];
-  check('one alias per icon', aliases.length === 20, String(aliases.length));
+  check('one alias per icon', aliases.length === 60, String(aliases.length));
   check('aliases follow the id order', same(aliases.map((a) => a.$['android:name']), OWNER_IDS.map((id) => `com.onedownloader.OneDownloaderIcon_${rid(id)}`)));
   check('every alias targets MainActivity and is exported', aliases.every((a) => a.$['android:targetActivity'] === '.MainActivity' && a.$['android:exported'] === 'true'));
   check('every alias carries MAIN and LAUNCHER', aliases.every((a) => a['intent-filter'].length === 1 && a['intent-filter'][0].action[0].$['android:name'] === 'android.intent.action.MAIN' && a['intent-filter'][0].category[0].$['android:name'] === 'android.intent.category.LAUNCHER'));
   check('every alias has its own icon and round icon', aliases.every((a, i) => a.$['android:icon'] === `@mipmap/ic_launcher_alt_${rid(OWNER_IDS[i])}` && a.$['android:roundIcon'] === a.$['android:icon']));
   const enabled = aliases.filter((a) => a.$['android:enabled'] === 'true').map((a) => a.$['android:name']);
-  check('exactly one alias is enabled, and it is teal', same(enabled, ['com.onedownloader.OneDownloaderIcon_teal']), enabled.join(','));
+  check('exactly one alias is enabled, and it is 1d-red', same(enabled, ['com.onedownloader.OneDownloaderIcon_1d_red']), enabled.join(','));
   check('the manifest transform is idempotent', same(plugin.applyManifest(JSON.parse(JSON.stringify(out))), out));
   let threw = false;
   try { plugin.applyManifest({ manifest: { application: [{ activity: [] }] } }); } catch (e) { threw = /MainActivity/.test(e.message); }
@@ -189,9 +187,9 @@ async function main() {
   // ---- Kotlin
   const kt = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/appicon/AppIconManager.kt');
   const ktList = kt.slice(kt.indexOf('val IDS'), kt.indexOf('private const val PACKAGE'));
-  const ktIds = [...ktList.matchAll(/"([a-z-]+)"/g)].map((m) => m[1]);
+  const ktIds = [...ktList.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
   check('AppIconManager lists the same ids in order', same(ktIds, OWNER_IDS), ktIds.join(','));
-  check('AppIconManager alias class matches the plugin', kt.includes('"$PACKAGE.OneDownloaderIcon_" + id.replace(\'-\', \'_\')') && kt.includes('const val DEFAULT = "teal"'));
+  check('AppIconManager alias class matches the plugin', kt.includes('"$PACKAGE.OneDownloaderIcon_" + id.replace(\'-\', \'_\')') && kt.includes('const val DEFAULT = "1d-red"'));
   const apply = kt.slice(kt.indexOf('fun apply('));
   check('setAppIcon enables the target', /setComponentEnabledSetting\(target, PackageManager\.COMPONENT_ENABLED_STATE_ENABLED, PackageManager\.DONT_KILL_APP\)/.test(apply));
   check('setAppIcon disables every other alias', /for \(other in IDS\)[\s\S]*if \(other == id\) continue[\s\S]*COMPONENT_ENABLED_STATE_DISABLED, PackageManager\.DONT_KILL_APP/.test(apply));
@@ -208,15 +206,15 @@ async function main() {
   const mock = read('modules/maglev-engine/src/MaglevMockEngine.ts');
   check('API type declares getAppIcon and setAppIcon', /getAppIcon\(\): Promise<string>/.test(types) && /setAppIcon\(id: string\): Promise<EngineResult>/.test(types));
   check('bridge calls the native functions', bridge.includes("callNative<{ ok?: boolean; id?: string }>('getAppIcon')") && bridge.includes("callNative<EngineResult>('setAppIcon', id)"));
-  check('mock keeps the choice in memory', /private appIcon = 'teal'/.test(mock) && /async setAppIcon\(id: string\)/.test(mock));
+  check('mock keeps the choice in memory', /private appIcon = '1d-red'/.test(mock) && /async setAppIcon\(id: string\)/.test(mock));
 
   // ---- picker and copy
   const copy = await import('../constants/copy.ts');
   check('copy has the picker caption', /leave One Downloader/.test(copy.appIconCopy.hint) && copy.appIconCopy.hint.split(/\s+/).length <= 16 && /\.$/.test(copy.appIconCopy.hint));
-  check('accessibility label reads "Teal app icon, selected"', copy.appIconCopy.a11y('Teal', true) === 'Teal app icon, selected' && copy.appIconCopy.a11y('Teal', false) === 'Teal app icon');
+  check('accessibility label reads "Red app icon, selected"', copy.appIconCopy.a11y('Red', true) === 'Red app icon, selected' && copy.appIconCopy.a11y('Red', false) === 'Red app icon');
   const ui = read('components/settings/AppIconSection.tsx');
   check('picker is Android only', /Platform\.OS !== 'android'\) return null/.test(ui));
-  check('picker lists every icon from constants', ui.includes('APP_ICONS.map') && ui.includes('APP_ICON_PREVIEWS'));
+  check('picker lists every icon from constants', ui.includes('APP_ICONS.filter') && ui.includes('shownIcons.map') && ui.includes('APP_ICON_PREVIEWS'));
   check('picker targets are at least 44px', ui.includes('touch.min'));
   check('picker has no hex colours and no font file names', !/#[0-9A-Fa-f]{3,8}\b/.test(ui) && !/Inter_|Silkscreen|SpaceMono/.test(ui));
   check('picker uses theme colours for the ring', ui.includes('colors.accent') && ui.includes('useTheme()'));

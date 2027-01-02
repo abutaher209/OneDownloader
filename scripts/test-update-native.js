@@ -172,7 +172,7 @@ check('there is no in-app player screen to call it from (playback goes to anothe
 check('checkNow returns whether a check started, and Updates opens the card only for that', /Promise<boolean>/.test(idx) && /checkNow\(\{ manual: true \}\)\.then\(\(started\) =>/.test(updates) && /if \(!started\) return;/.test(updates) && !/pending\.current/.test(updates));
 
 console.log('\n[hardening: github.com fallback, recheck, install way out, audit]');
-check('fork: REPO_SLUG/REPO_ID are empty so self-update is disabled', /const val REPO_ID = 0L/.test(pick) && /const val REPO_SLUG = ""/.test(pick) && /RELEASES_BASE = "https:\/\/github\.com\/\$REPO_SLUG\/releases"/.test(pick));
+check('fork: updates point only at Boss repo', /const val REPO_SLUG = "abutaher209\/OneDownloader"/.test(pick) && !/Kaos599/.test(pick));
 const viaGithub = body(pick, /private fun checkViaGithub\(/);
 const fbManifest = body(pick, /private fun fallbackManifest\(/);
 check('the fallback reads releases/latest/download for the manifest and its signature, never api.github.com', /latest\/download\/\$\{UpdateManifest\.FILE\}/.test(fbManifest) && /latest\/download\/\$\{UpdateManifest\.SIG_FILE\}/.test(fbManifest) && !/api\.github\.com/.test(viaGithub + fbManifest) && /getSmall\(/.test(fbManifest));

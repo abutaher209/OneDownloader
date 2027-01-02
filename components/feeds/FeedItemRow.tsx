@@ -12,6 +12,8 @@ export interface FeedItemRowProps {
   sizeBytes: number | null;
   publishedAt: number | null;
   hasSource: boolean;
+  /** A web page entry (YouTube, a post): the button hands it to Add a link. */
+  hasLink?: boolean;
   added: boolean;
   busy?: boolean;
   onAdd: () => void;
@@ -19,7 +21,7 @@ export interface FeedItemRowProps {
   isNew?: boolean;
 }
 
-function FeedItemRowImpl({ title, feedName, sizeBytes, publishedAt, hasSource, added, busy, onAdd, isNew }: FeedItemRowProps) {
+function FeedItemRowImpl({ title, feedName, sizeBytes, publishedAt, hasSource, hasLink, added, busy, onAdd, isNew }: FeedItemRowProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const meta = [sizeBytes ? formatBytes(sizeBytes) : null, relativeTime(publishedAt) || null, feedName]
@@ -33,7 +35,7 @@ function FeedItemRowImpl({ title, feedName, sizeBytes, publishedAt, hasSource, a
         </Text>
         {isNew ? <Text style={styles.newTag}>New</Text> : null}
         <Text style={styles.meta} numberOfLines={1}>
-          {hasSource ? meta : `${meta} · No torrent link`}
+          {hasSource ? meta : `${meta} · No download link`}
         </Text>
       </View>
       {added ? (
@@ -42,7 +44,7 @@ function FeedItemRowImpl({ title, feedName, sizeBytes, publishedAt, hasSource, a
         <IconButton
           icon="download"
           color={colors.accentText}
-          accessibilityLabel={hasSource ? `Add ${title}` : `${title}, no torrent link`}
+          accessibilityLabel={hasSource ? `Download ${title}` : `${title}, no download link`}
           onPress={onAdd}
           disabled={!hasSource || busy}
         />

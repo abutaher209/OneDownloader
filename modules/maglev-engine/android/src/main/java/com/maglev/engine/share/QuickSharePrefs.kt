@@ -145,7 +145,7 @@ object QuickSharePrefs {
         )
     }
 
-    private const val DEFAULT_QUALITY = "1080p"
+    private const val DEFAULT_QUALITY = "2160p"
 
     private val DEBRID_DEFAULTS = setOf("maglev") + DebridService.values().map { it.wire }
     private val MODES = setOf("oled", "dim", "light", "system")

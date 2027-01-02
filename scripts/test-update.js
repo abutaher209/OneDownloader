@@ -75,7 +75,7 @@ const release = (tag, over = {}) => ({
   const noDigest = release('v0.22', { assets: [asset('v0.22', 'arm64-v8a', { digest: null })] });
   check('a missing digest means no update for this phone', c.parseRelease(noDigest, { version: '0.21', versionCode: 214 }) === null);
   check('a malformed digest means no update', c.parseRelease(release('v0.22', { assets: [asset('v0.22', 'arm64-v8a', { digest: 'sha1:abc' })] }), { version: '0.21', versionCode: 214 }) === null);
-  check('a missing ABI asset means no update', c.parseRelease(release('v0.22', { assets: [asset('v0.22', 'universal')] }), { version: '0.21', versionCode: 214 }) === null);
+  check('a missing ABI asset falls back to universal', c.parseRelease(release('v0.22', { assets: [asset('v0.22', 'universal')] }), { version: '0.21', versionCode: 214 }) !== null);
   check('a wrongly named asset is skipped', c.parseRelease(release('v0.22', { assets: [asset('v0.22', 'arm64-v8a', { name: 'app-arm64.apk' })] }), { version: '0.21', versionCode: 214 }) === null);
   check('digest hex is lowercased', c.parseRelease(release('v0.22', { assets: [asset('v0.22', 'arm64-v8a', { digest: `sha256:${'A'.repeat(64)}` })] }), { version: '0.21', versionCode: 214 }).sha256 === SHA);
   check('not newer gives null', c.parseRelease(release('v0.21'), { version: '0.21', versionCode: 214 }) === null);
@@ -84,8 +84,7 @@ const release = (tag, over = {}) => ({
   check('plain notes drop markdown', c.plainNotes('## Hi\n- **bold** [site](http://x)\n\n\n\nend') === 'Hi\n• bold site\n\nend');
 
   console.log('\n[fetch]');
-  // One Downloader fork: self-update is disabled until Boss configures his own release repo,
-  // so checkForUpdate must make no request and offer nothing.
+  // Updates come only from Boss's own repo releases.
   const calls = [];
   const okFetch = (json, ok = true, status = 200) => async (url, init) => {
     calls.push({ url, init });
@@ -93,7 +92,7 @@ const release = (tag, over = {}) => ({
   };
   const inst = { version: '0.21', versionCode: 214 };
   const got = await c.checkForUpdate(okFetch([release('v0.23')]), inst);
-  check('self-update disabled: no request is made and nothing is offered', calls.length === 0 && got === null);
+  check('checks Boss repo releases and offers the newest', calls.length === 1 && String(calls[0].url).includes('abutaher209/OneDownloader') && got && got.version === '0.23');
   check('up to date gives null', (await c.checkForUpdate(okFetch([]), inst)) === null);
 
   console.log('\n[24 h gate and managed sources]');
@@ -205,7 +204,7 @@ const release = (tag, over = {}) => ({
 
   console.log('\n[prefs]');
   const d = prefs.defaultUpdatePrefs();
-  check('defaults: download mode, auto check off (fork: self-update disabled)', d.updateMode === 'download' && d.updateAutoCheck === false && d.lastCheckAt === null && d.skippedVersion === null && d.pending === null);
+  check('defaults: download mode, auto check and notifications on', d.updateMode === 'download' && d.updateAutoCheck === true && d.updateNotify === true && d.lastCheckAt === null && d.skippedVersion === null && d.pending === null);
   check('junk falls back to defaults', JSON.stringify(prefs.normalizeUpdatePrefs({ updateMode: 'x', updateAutoCheck: 'no', lastCheckAt: 'now', skippedVersion: 3, pending: 7, refused: 'x' })) === JSON.stringify({ ...d, updateAutoCheck: true }));
   check('modes and the toggle are kept', prefs.normalizeUpdatePrefs({ updateMode: 'auto', updateAutoCheck: false }).updateMode === 'auto' && prefs.normalizeUpdatePrefs({ updateAutoCheck: false }).updateAutoCheck === false);
   check('showHighlights defaults on, only false turns it off, and toNativeConfig never reads it', d.showHighlights === true && prefs.normalizeUpdatePrefs({ showHighlights: 'no' }).showHighlights === true && prefs.normalizeUpdatePrefs({ showHighlights: false }).showHighlights === false && !/showHighlights/.test(fs.readFileSync(require('path').join(__dirname, '../modules/maglev-engine/src/toNativeConfig.ts'), 'utf8')));

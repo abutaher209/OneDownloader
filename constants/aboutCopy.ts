@@ -12,8 +12,13 @@ export const aboutExtrasCopy = {
   licence: { title: 'Open-source license', value: 'GPL-3.0', hint: 'Opens the license page' },
   website: { title: 'Website', hint: 'Opens the One Downloader website in your browser' },
   privacy: { title: 'Privacy policy', hint: 'Opens the privacy policy in your browser' },
-  reddit: { title: 'Community', subtitle: '', hint: 'No community page is configured for this build' },
-  sections: { help: 'Help', community: 'Community', legal: 'Legal' },
+  developer: {
+    title: 'Join our channel',
+    subtitle: 't.me/onedownloader',
+    url: 'https://t.me/onedownloader',
+    hint: 'Opens the One Downloader Telegram channel',
+  },
+  sections: { help: 'Help', developer: 'Developer', legal: 'Legal' },
   help: {
     title: 'Help and guides',
     subtitle: 'The user guide, every setting and error messages',

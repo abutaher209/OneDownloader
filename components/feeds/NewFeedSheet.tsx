@@ -36,7 +36,7 @@ export function NewFeedSheet({ visible, onClose, onSubmit }: NewFeedSheetProps) 
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="New feed" subtitle="Paste the address of an RSS or Atom feed." testID="new-feed-sheet">
+    <Sheet visible={visible} onClose={onClose} title="New feed" subtitle="Paste a YouTube channel, any website, or an RSS or Atom feed address." testID="new-feed-sheet">
       <TextField
         onSurface
         value={url}
@@ -44,7 +44,7 @@ export function NewFeedSheet({ visible, onClose, onSubmit }: NewFeedSheetProps) 
           setUrl(t);
           if (error) setError(null);
         }}
-        placeholder="https://example.com/feed.xml"
+        placeholder="youtube.com/@channel or example.com"
         mono
         size="lg"
         keyboardType="url"
@@ -52,7 +52,7 @@ export function NewFeedSheet({ visible, onClose, onSubmit }: NewFeedSheetProps) 
         onSubmitEditing={submit}
         editable={!busy}
         error={error ?? undefined}
-        accessibilityLabel="Feed address"
+        accessibilityLabel="YouTube channel, website or feed address"
         autoFocus
       />
       <View style={styles.actions}>

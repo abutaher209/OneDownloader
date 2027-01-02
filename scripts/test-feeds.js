@@ -54,5 +54,17 @@ const direct = (enabled, loaded, usable) => require('node:vm').runInNewContext(g
 if (direct(false, false, ['realdebrid']) === true && direct(true, false, ['realdebrid']) === false &&
     direct(true, true, ['realdebrid']) === false) passed++;
 else { failed++; console.error('  FAIL Feed adds ignore debrid only when its master switch is off'); }
+const { youtubeChannelIdFromHtml, feedLinkFromHtml } = require('../utils/feedResolve.ts');
+const resolveChecks = [
+  [youtubeChannelIdFromHtml('<link rel="alternate" type="application/rss+xml" href="https://www.youtube.com/feeds/videos.xml?channel_id=UC1234567890123456789012">'), 'UC1234567890123456789012'],
+  [youtubeChannelIdFromHtml('{"channelId":"UCabcdefghijklmnopqrstuv"}'), 'UCabcdefghijklmnopqrstuv'],
+  [youtubeChannelIdFromHtml('<html>no channel</html>'), null],
+  [feedLinkFromHtml('<link rel="alternate" type="application/atom+xml" href="/atom.xml">', 'https://example.com/blog/post'), 'https://example.com/atom.xml'],
+  [feedLinkFromHtml('<link rel="stylesheet" href="/x.css">', 'https://example.com/'), null],
+];
+for (const [got, want] of resolveChecks) {
+  if (got === want) passed++;
+  else { failed++; console.error(`  FAIL feed resolve: expected ${JSON.stringify(want)}, got ${JSON.stringify(got)}`); }
+}
 console.log(`\nfeeds: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

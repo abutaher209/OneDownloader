@@ -89,7 +89,7 @@ export const HeaderBar = memo(function HeaderBar({ actions, selection, cruising 
   return (
     <View style={styles.bar}>
       <View style={styles.brand}>
-        <MaglevMark height={22} cruising={dash} tappable arrive />
+        <MaglevMark height={32} cruising={dash} tappable arrive />
         {/* A logo, not reading text: past this size it would run into the buttons on a narrow phone. */}
         <Text style={styles.brandTitle} numberOfLines={1} maxFontSizeMultiplier={1.35} accessibilityRole="header">
           ONE DOWNLOADER
@@ -112,7 +112,7 @@ const makeStyles = (c: ThemeColors) =>
       borderBottomColor: c.border,
     },
     // zIndex: the mark flies over the action buttons when tapped.
-    brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingLeft: spacing.sm, zIndex: 1 },
+    brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingLeft: spacing.sm, zIndex: 1 },
     brandTitle: { ...type.brand, fontSize: type.size.sm, color: c.text },
     actions: { flexDirection: 'row', alignItems: 'center' },
     selectedText: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, flex: 1, marginLeft: spacing.xs },

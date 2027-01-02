@@ -12,7 +12,7 @@
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
-      "backgroundColor": "#05070A"
+      "backgroundColor": "#E30613"
     },
     "ios": {
       "supportsTablet": false,
@@ -23,7 +23,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundColor": "#0B2A30"
+        "backgroundColor": "#E30613"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.onedownloader",
@@ -126,10 +126,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#05070A",
+          "backgroundColor": "#E30613",
           "dark": {
             "image": "./assets/splash-icon.png",
-            "backgroundColor": "#05070A"
+            "backgroundColor": "#E30613"
           }
         }
       ],
@@ -225,7 +225,14 @@
       "./plugins/withCleartextLan.js",
       "./plugins/withReleaseSigning.js",
       "./plugins/withPrBuild.js",
-      "./plugins/withSelfUpdate.js"
+      "./plugins/withSelfUpdate.js",
+      [
+        "expo-video",
+        {
+          "supportsBackgroundPlayback": true,
+          "supportsPictureInPicture": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

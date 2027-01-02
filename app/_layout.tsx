@@ -356,7 +356,7 @@ export default function RootLayout() {
         <SettingsProvider>
           <ThemeProvider>
             <EngineProvider>
-              <AppNavigation />
+                <AppNavigation />
             </EngineProvider>
           </ThemeProvider>
         </SettingsProvider>

@@ -304,7 +304,7 @@ object VideoSiteInfo {
     /** The tallest height the list offers. The default quality stays 1080p: a taller row is only taken when picked. */
     const val MAX_VIDEO_HEIGHT = 2160
     /** What "best" has always meant (jobs saved by an older build, the playlist queue): up to 1080p, never 4K unasked. */
-    const val BEST_HEIGHT = 1080
+    const val BEST_HEIGHT = 2160
     private const val SMALL_SOUND_MAX_HEIGHT = 240
 
     private class Cand(val f: JSONObject, val index: Int)

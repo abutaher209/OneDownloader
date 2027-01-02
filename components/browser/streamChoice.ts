@@ -123,3 +123,13 @@ export function streamKindOfLink(url: string): StreamKind | null {
   const path = (url ?? '').split(/[?#]/)[0].toLowerCase();
   return path.endsWith('.m3u8') ? 'hls' : path.endsWith('.mpd') ? 'dash' : null;
 }
+
+/** The next lower picture quality that actually exists, for automatic fallback when a quality fails. */
+export function nextLowerVariant(variants: readonly StreamVariant[], current: StreamVariant): StreamVariant | null {
+  const pictures = variants.filter((v) => !isAudioOnly(v) && v.id !== current.id);
+  const curH = hasHeight(current) ? current.height : Number.POSITIVE_INFINITY;
+  const lower = pictures.filter((v) => hasHeight(v) && (v.height as number) < curH);
+  if (lower.length) return defaultVariant(lower);
+  const byRate = pictures.filter((v) => v.bandwidth > 0 && v.bandwidth < current.bandwidth);
+  return byRate.length ? byRate.reduce((a, b) => (b.bandwidth > a.bandwidth ? b : a)) : null;
+}

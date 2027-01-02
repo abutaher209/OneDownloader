@@ -49,6 +49,7 @@ export const LICENSES: readonly LicenseRow[] = [
   { name: "expo-sqlite", version: "58.0.20", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-sqlite" },
   { name: "expo-status-bar", version: "58.0.6", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-status-bar" },
   { name: "expo-task-manager", version: "58.0.17", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-task-manager" },
+  { name: "expo-video", version: "58.0.14", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-video" },
   { name: "expo-web-browser", version: "58.1.0", license: "MIT", url: "https://github.com/expo/expo/tree/HEAD/packages/expo-web-browser" },
   { name: "futures", version: "0.3.34", license: "MIT OR Apache-2.0", url: "https://crates.io/crates/futures" },
   { name: "HaGeZi's Multi Pro domain list", version: "daily", license: "GPL-3.0", url: "https://github.com/hagezi/dns-blocklists" },

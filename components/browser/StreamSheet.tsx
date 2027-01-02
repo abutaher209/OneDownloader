@@ -29,7 +29,7 @@ import { useSaveTo } from '../add/useSaveTo';
 import { saveOptions } from '../../utils/saveChoice';
 import { pageUrlOption } from './pageUrlOption';
 import { noteStarted, visitOf } from './foundButtonMarks';
-import { audioLabel, audioTracksFor, buildSelection, displayedAudio, isAudioOnly, needsAudioPicker, pickStreamVariant, qualityLabel } from './streamChoice';
+import { audioLabel, audioTracksFor, buildSelection, displayedAudio, isAudioOnly, needsAudioPicker, nextLowerVariant, pickStreamVariant, qualityLabel } from './streamChoice';
 import { preferredStreamName } from './defaultName';
 import { getBrowserPrefs } from '../../utils/prefs/browser';
 import { browserTag, statsOption } from '../../utils/stats/tag';
@@ -350,7 +350,11 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', all
         release();
         return;
       }
-      const res = await startDownload(target.url, {
+      // Auto quality fallback: if this quality fails to start, drop to the next lower quality that
+      // actually exists (e.g. a 360p-only video) instead of erroring at the 1080p default.
+      let attemptVariant = variant;
+      let attemptSelection = selection;
+      let res = await startDownload(target.url, {
         headers,
         ...(it.private ? {} : pageUrlOption(it.pageUrl || pageUrl)),
         ...(allowLan ? { allowLan: true } : {}),
@@ -358,9 +362,29 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', all
         ...statsOption(browserTag(it.private === true || getBrowserPrefs().privateBrowsing)),
         ...(clean ? { name: clean } : {}),
         ...saveOptions(save.target),
-        stream: selection,
+        stream: attemptSelection,
         ...(queued ? { paused: true, queued: true } : {}),
       });
+      while (!res.ok && res.code !== 'DUPLICATE' && !selectionChanged()) {
+        const lower = nextLowerVariant(probe.variants, attemptVariant);
+        if (!lower) break;
+        const lowerSelection = buildSelection(probe.kind, probe, lower, audioId);
+        if (!lowerSelection) break;
+        attemptVariant = lower;
+        attemptSelection = lowerSelection;
+        setVariantId(lower.id);
+        res = await startDownload(target.url, {
+          headers,
+          ...(it.private ? {} : pageUrlOption(it.pageUrl || pageUrl)),
+          ...(allowLan ? { allowLan: true } : {}),
+          ...privateOption,
+          ...statsOption(browserTag(it.private === true || getBrowserPrefs().privateBrowsing)),
+          ...(clean ? { name: clean } : {}),
+          ...saveOptions(save.target),
+          stream: attemptSelection,
+          ...(queued ? { paused: true, queued: true } : {}),
+        });
+      }
       if (res.ok) noteAdded(res.id);
       if (selectionChanged()) {
         release();

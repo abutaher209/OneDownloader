@@ -6,25 +6,30 @@
 //      android/app/src/main/res/, and
 //   2. moves MainActivity's MAIN/LAUNCHER intent filter onto one alias per icon. MainActivity keeps every
 //      other filter (onedownloader:// links, magnet:, .torrent, share), so deep links and shares are unaffected.
-//      Only the default icon (teal) starts enabled.
+//      Only the default icon (1d-red) starts enabled.
 // The Kotlin side (modules/maglev-engine/.../appicon/AppIconManager.kt) carries the same id list and the same
 // alias names. scripts/test-app-icons.js fails when the two drift.
 // Docs: https://developer.android.com/guide/topics/manifest/activity-alias-element
 //       https://developer.android.com/reference/android/content/pm/PackageManager#setComponentEnabledSetting(android.content.ComponentName,%20int,%20int)
 //       https://docs.expo.dev/config-plugins/plugins-and-mods/ (withAndroidManifest, withDangerousMod)
 
-/** The 20 icons, in picker order. Must match constants/appIcons.ts. */
+/** The icons (owner's logo per colour + purple play logo), in picker order. Must match constants/appIcons.ts. */
 const ICON_IDS = [
-  'teal', 'all-dark', 'lime', 'cyan', 'mono', 'mono-black', 'mono-white', 'mono-gray',
-  'm-keycap-teal', 'm-keycap-lime', 'm-keycap-light', 'm-keycap-mono', 'm-keycap-cyan',
-  'm-bare-lime', 'm-bare-teal', 'm-bare-mono', 'nose', 'dash', 'crt', 'amber',
+  '1d-red', '1d-yellow', '1d-orange', '1d-green', '1d-teal', '1d-cyan', '1d-blue', '1d-purple', '1d-pink', '1d-black', '1d-white', '1d-gray', 'play-purple', 'play-1-purple', 'letter-a', 'letter-b', 'letter-c', 'letter-d', 'letter-e', 'letter-f', 'letter-g', 'letter-h', 'letter-i', 'letter-j', 'letter-k', 'letter-l', 'letter-m', 'letter-n', 'letter-o', 'letter-p', 'letter-q', 'letter-r', 'letter-s', 'letter-t', 'letter-u', 'letter-v', 'letter-w', 'letter-x', 'letter-y', 'letter-z', 'number-0', 'number-1', 'number-2', 'number-3', 'number-4', 'number-5', 'number-6', 'number-7', 'number-8', 'number-9', 'ordinal-1st', 'ordinal-2nd', 'ordinal-3rd', 'ordinal-4th', 'ordinal-5th', 'ordinal-6th', 'ordinal-7th', 'ordinal-8th', 'ordinal-9th', 'ordinal-10th',
 ];
-const DEFAULT_ICON = 'teal';
+const DEFAULT_ICON = '1d-red';
 const PACKAGE = 'com.onedownloader';
 const RES_PREFIX = 'ic_launcher_alt_';
 const RES_DIRS = ['drawable', 'mipmap-anydpi', 'mipmap-anydpi-v26', 'values'];
 
 const resName = (id) => RES_PREFIX + id.replace(/-/g, '_');
+/** Resource files copied into the APK; must cover every drawable/colour the adaptive icons name. */
+const wantedFiles = () => new Set([
+  ...ICON_IDS.flatMap((id) => [`${resName(id)}.xml`, `${resName(id)}_fg.xml`]),
+  'ic_launcher_alt_mono_play.xml',
+  'ic_launcher_alt_mono_play1.xml',
+  'ic_launcher_alt_colors.xml',
+]);
 /** Fully qualified, so it does not depend on how the manifest package is resolved. */
 const aliasName = (id) => `${PACKAGE}.OneDownloaderIcon_${id.replace(/-/g, '_')}`;
 
@@ -85,8 +90,11 @@ function withAppIcons(config) {
         for (const old of fs.readdirSync(path.join(res, dir))) {
           if (old.startsWith(RES_PREFIX)) fs.rmSync(path.join(res, dir, old));
         }
+        // Only the current 1D icons are copied; any stale generated file left in the repo
+        // (an older logo set) stays out of the APK.
+        const wanted = wantedFiles();
         for (const file of fs.readdirSync(src)) {
-          if (file.startsWith(RES_PREFIX)) fs.copyFileSync(path.join(src, file), path.join(res, dir, file));
+          if (wanted.has(file)) fs.copyFileSync(path.join(src, file), path.join(res, dir, file));
         }
       }
       // Every icon needs its two mipmaps, and every drawable or colour they name must have arrived.
@@ -116,4 +124,5 @@ module.exports.ICON_IDS = ICON_IDS;
 module.exports.DEFAULT_ICON = DEFAULT_ICON;
 module.exports.aliasName = aliasName;
 module.exports.resName = resName;
+module.exports.wantedFiles = wantedFiles;
 module.exports.RES_DIRS = RES_DIRS;

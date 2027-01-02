@@ -12,7 +12,7 @@ import org.json.JSONObject
  * Change both together.
  */
 object ReleasePicker {
-    const val RELEASES_URL = "" // One Downloader fork: self-update disabled (see UpdatePicker).
+    const val RELEASES_URL = "https://api.github.com/repos/abutaher209/OneDownloader/releases?per_page=20"
     private const val NOTES_MAX_CHARS = 4000
     /** versionCode % 10, as plugins/withAbiSplits.js assigns it. */
     private val ABI_BY_DIGIT = mapOf(4 to "arm64-v8a", 1 to "armeabi-v7a", 3 to "x86_64", 0 to "universal")
@@ -95,11 +95,14 @@ object ReleasePicker {
     /** The asset `OneDownloader-<tag>-<abi>.apk` with a `sha256:<64 hex>` digest. The first one with that name decides. */
     private fun chooseAsset(assets: Any?, tag: String, abi: String?): Triple<String, String, Long>? {
         if (abi == null || assets !is JSONArray) return null
-        val wanted = "OneDownloader-$tag-$abi.apk"
+        val names = listOf("OneDownloader-$tag-$abi.apk", "app-$abi-release.apk", "OneDownloader-$tag-universal.apk", "app-universal-release.apk")
         var a: JSONObject? = null
-        for (k in 0 until assets.length()) {
-            val x = assets.opt(k) as? JSONObject ?: continue
-            if (x.opt("name") == wanted) { a = x; break }
+        for (wanted in names) {
+            for (k in 0 until assets.length()) {
+                val x = assets.opt(k) as? JSONObject ?: continue
+                if (x.opt("name") == wanted) { a = x; break }
+            }
+            if (a != null) break
         }
         if (a == null) return null
         val url = a.opt("browser_download_url") as? String ?: return null

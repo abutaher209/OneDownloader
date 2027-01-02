@@ -757,6 +757,14 @@ class MaglevEngineModule : Module() {
                 else mapOf("ok" to true, "id" to AppIconManager.current(c)),
             )
         }
+        AsyncFunction("pinCustomLogoShortcut") { path: String, promise: Promise ->
+            val c = context
+            val err = if (c == null) "Module is not attached" else AppIconManager.pinCustomShortcut(c, path)
+            promise.resolve(
+                if (err == null) mapOf("ok" to true)
+                else Json.failure("INVALID_ARGUMENT", err),
+            )
+        }
         AsyncFunction("setAppIcon") { id: String, promise: Promise ->
             val err = AppIconManager.request(id)
             promise.resolve(

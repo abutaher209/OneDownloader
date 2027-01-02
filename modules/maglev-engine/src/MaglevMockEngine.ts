@@ -2108,7 +2108,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
 
   public async openBatterySettings(): Promise<void> {}
 
-  private appIcon = 'teal';
+  private appIcon = '1d-red';
   /** Dev and web only: the choice lives in memory and nothing changes on screen. */
   public async getAppIcon(): Promise<string> {
     return this.appIcon;
@@ -2118,6 +2118,9 @@ export class MaglevMockEngine implements MaglevEngineApi {
     return ok();
   }
 
+  public async pinCustomLogoShortcut(_path: string): Promise<EngineResult> {
+    return ok();
+  }
   public async requestLegacyStorage(): Promise<EngineResult> {
     return ok();
   }

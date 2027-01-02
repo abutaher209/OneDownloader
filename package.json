@@ -62,6 +62,7 @@
     "expo-sqlite": "~58.0.20",
     "expo-status-bar": "~58.0.4",
     "expo-task-manager": "~58.0.16",
+    "expo-video": "~58.0.14",
     "expo-web-browser": "~58.1.0",
     "maglev-engine": "file:./modules/maglev-engine",
     "react": "19.3.1",

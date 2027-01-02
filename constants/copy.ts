@@ -1206,6 +1206,7 @@ export const tabsCopy = {
     feeds: 'Feeds',
     assistant: 'Assistant',
     browse: 'Browser',
+    video: 'Video',
     settings: 'Settings',
   },
 } as const;
@@ -1214,7 +1215,13 @@ export const tabsCopy = {
 export const appIconCopy = {
   label: 'App icon',
   hint: 'Changes when you leave One Downloader.',
-  /** "Teal app icon, selected" */
+  customLabel: 'Custom logo',
+  customHint: 'Your picture becomes a home-screen shortcut icon. Android keeps the app icon itself from the choices above.',
+  customUpload: 'Upload logo',
+  customReplace: 'Replace logo',
+  customReset: 'Reset to default',
+  customPinned: 'Shortcut requested. Confirm on your home screen.',
+  /** "Red app icon, selected" */
   a11y: (name: string, selected: boolean) => `${name} app icon${selected ? ', selected' : ''}`,
 } as const;
 

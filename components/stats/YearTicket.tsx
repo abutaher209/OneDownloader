@@ -15,7 +15,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { PixelIcon } from '../PixelIcon';
 import { Card, SecHead, type SectionProps, useStatsStyles } from './cards';
 import { frameD, rectD, spriteD, SPRITES } from './pixels';
-import { MARK_BODY, MARK_CYAN, MARK_LIME, MARK_LINES, MARK_RAILS } from '../brand/markPaths';
+import { MaglevMark } from '../brand/MaglevMark';
 import { getStatsStore } from '../../utils/stats';
 import { asSliceRange, type Slice } from '../../utils/stats/slice';
 import {
@@ -208,37 +208,17 @@ function CardScene({ height, k }: { height: number; k: number }) {
     [p.rail, alpha(K.rail, 0.85)],
     [p.deck, K.deck],
     [p.skirt, K.skirt],
-    [p.coup, K.deck],
-    [p.pads, K.rail],
-    [p.crateLime, K.crateLime],
-    [p.crateCyan, K.crateCyan],
-    [p.slat, alpha(K.slat, 0.35)],
   ];
   return (
     <Svg width={W * u} height={H * u} viewBox={`0 0 ${W} ${H}`} style={styles.sceneSvg} {...crisp}>
       {layers.map(([d, fill], i) => (d ? <Path key={i} d={d} fill={fill} {...crisp} /> : null))}
-      <G transform={p.train}>
-        <Path d={MARK_BODY} fill={MARK_LIME} fillRule="evenodd" />
-        <Path d={MARK_RAILS} fill={MARK_CYAN} />
-      </G>
     </Svg>
   );
 }
 
-/** The app icon: the mark with its speed lines on the teal tile. */
+/** The app icon: the owner's red logo tile. */
 function Tile({ size }: { size: number }) {
-  // The mark fills 20 of the tile's 26 units across, centred.
-  const s = 20 / 107;
-  return (
-    <Svg width={size} height={size} viewBox="0 0 26 26">
-      <Rect width={26} height={26} rx={6} fill={K.tile} />
-      <G transform={`translate(3 ${13 - (44 * s) / 2}) scale(${s}) translate(${-MARK_X0} ${-MARK_Y0})`}>
-        <Path d={MARK_LINES} fill={MARK_CYAN} />
-        <Path d={MARK_BODY} fill={MARK_LIME} fillRule="evenodd" />
-        <Path d={MARK_RAILS} fill={MARK_CYAN} />
-      </G>
-    </Svg>
-  );
+  return <MaglevMark height={size} />;
 }
 
 /** What a screen reader says for the whole card. */

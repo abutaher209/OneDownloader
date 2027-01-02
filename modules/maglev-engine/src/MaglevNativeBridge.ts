@@ -1315,13 +1315,17 @@ export class MaglevEngineBridge implements MaglevEngineApi {
   public async getAppIcon(): Promise<string> {
     if (this.usingNative) {
       const res = await this.callNative<{ ok?: boolean; id?: string }>('getAppIcon');
-      return res && res.ok !== false && typeof res.id === 'string' ? res.id : 'teal';
+      return res && res.ok !== false && typeof res.id === 'string' ? res.id : '1d-red';
     }
-    return this.impl ? this.impl.getAppIcon() : 'teal';
+    return this.impl ? this.impl.getAppIcon() : '1d-red';
   }
   public async setAppIcon(id: string): Promise<EngineResult> {
     if (this.usingNative) return this.callNative<EngineResult>('setAppIcon', id);
     return this.impl ? this.impl.setAppIcon(id) : { ok: true };
+  }
+  public async pinCustomLogoShortcut(path: string): Promise<EngineResult> {
+    if (this.usingNative) return this.callNative<EngineResult>('pinCustomLogoShortcut', path);
+    return this.impl ? this.impl.pinCustomLogoShortcut(path) : { ok: true };
   }
   public requestLegacyStorage(): Promise<EngineResult> {
     return this.permissionCall('requestLegacyStorage');

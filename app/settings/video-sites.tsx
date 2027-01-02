@@ -24,9 +24,9 @@ const TYPES: readonly { value: VideoType; label: string }[] = [
   { value: 'audio', label: 'Audio' },
 ];
 
-// The list goes up to 2160p and has no "Best available": 4K only when it is picked here. Default 1080p.
+// Default is Auto highest: the video's highest available quality (4K/1080p if it exists, 360p if that is all there is), falling back to the next lower quality on failure. The picker lists every available quality.
 const QUALITIES: readonly { value: StreamQuality; label: string }[] = [
-  { value: '2160', label: '2160p' },
+  { value: '2160', label: 'Auto · highest quality' },
   { value: '1440', label: '1440p' },
   { value: '1080', label: '1080p' },
   { value: '720', label: '720p' },

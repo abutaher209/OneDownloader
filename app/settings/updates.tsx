@@ -293,6 +293,22 @@ export default function UpdatesSettings() {
                 />
               }
             />
+            <FocusAnchor anchorKey={rowKey("Update notifications")}>
+            <ListRow
+              title="Update notifications"
+              subtitle="Tell me when a new version is available"
+              accessory={
+                <Toggle
+                  value={prefs.updateNotify}
+                  onValueChange={(updateNotify) => {
+                    setPrefs({ updateNotify });
+                    void syncUpdateSchedule();
+                  }}
+                  accessibilityLabel="Update notifications"
+                />
+              }
+            />
+            </FocusAnchor>
           </>
         )}
         <ListRow

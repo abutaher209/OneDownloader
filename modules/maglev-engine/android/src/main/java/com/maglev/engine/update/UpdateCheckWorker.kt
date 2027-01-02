@@ -65,9 +65,10 @@ object UpdateSchedule {
         val skippedVersion: String?,
         val wifiOnly: Boolean,
         val vpnOnly: Boolean,
+        val notify: Boolean = true,
     ) {
         fun toJson(): JSONObject = JSONObject().put("autoCheck", autoCheck).put("mode", mode)
-            .put("skippedVersion", skippedVersion ?: JSONObject.NULL).put("wifiOnly", wifiOnly).put("vpnOnly", vpnOnly)
+            .put("skippedVersion", skippedVersion ?: JSONObject.NULL).put("wifiOnly", wifiOnly).put("vpnOnly", vpnOnly).put("notify", notify)
 
         companion object {
             fun from(raw: Map<String, Any?>): Config = Config(
@@ -76,6 +77,7 @@ object UpdateSchedule {
                 skippedVersion = (raw["skippedVersion"] as? String)?.takeIf { it.isNotEmpty() },
                 wifiOnly = raw["wifiOnly"] == true,
                 vpnOnly = raw["vpnOnly"] == true,
+                notify = raw["notify"] != false,
             )
 
             fun fromJson(o: JSONObject): Config = Config(
@@ -84,6 +86,7 @@ object UpdateSchedule {
                 skippedVersion = if (o.isNull("skippedVersion")) null else o.optString("skippedVersion").ifEmpty { null },
                 wifiOnly = o.optBoolean("wifiOnly", false),
                 vpnOnly = o.optBoolean("vpnOnly", false),
+                notify = o.optBoolean("notify", true),
             )
         }
     }
@@ -198,6 +201,7 @@ object UpdateSchedule {
 
     /** Posts each kind of notice once per version, so the daily run doesn't repeat it. */
     private fun noticeOnce(c: Context, kind: String, r: UpdatePicker.Offer, path: String?) {
+        if (config(c)?.notify == false) return
         if (claimNotice(c, kind, r.version)) UpdateNotices.show(c, kind, r.version, path, if (path != null) r.sha256 else null)
     }
 

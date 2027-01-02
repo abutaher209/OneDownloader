@@ -11,6 +11,8 @@ export interface UpdatePrefs {
   updateMode: UpdateMode;
   /** "Check automatically", on by default. */
   updateAutoCheck: boolean;
+  /** "Update notifications": tell the user when a new version is available. On by default. */
+  updateNotify: boolean;
   /** Epoch ms of the last automatic or manual check that succeeded, or null. */
   lastCheckAt: number | null;
   /** Epoch ms of the last check that failed, or null. An automatic check may try again an hour after it. */
@@ -39,7 +41,7 @@ const UPDATE_MODES: readonly UpdateMode[] = ['ask', 'download', 'auto'];
 const KEY = 'maglev.update.prefs.v1';
 
 export function defaultUpdatePrefs(): UpdatePrefs {
-  return { updateMode: 'download', updateAutoCheck: false, lastCheckAt: null, lastCheckFailedAt: null, refused: [], skippedVersion: null, pending: null, available: null, notifiedVersion: null, showHighlights: true, videoSitesAuto: true, videoSitesMobile: false };
+  return { updateMode: 'download', updateAutoCheck: true, updateNotify: true, lastCheckAt: null, lastCheckFailedAt: null, refused: [], skippedVersion: null, pending: null, available: null, notifiedVersion: null, showHighlights: true, videoSitesAuto: true, videoSitesMobile: false };
 }
 
 function normalizeInfo(raw: unknown): UpdateInfo | null {
@@ -76,6 +78,7 @@ export function normalizeUpdatePrefs(raw: unknown): UpdatePrefs {
   return {
     updateMode: UPDATE_MODES.includes(o.updateMode as UpdateMode) ? (o.updateMode as UpdateMode) : d.updateMode,
     updateAutoCheck: o.updateAutoCheck !== false,
+    updateNotify: o.updateNotify !== false,
     lastCheckAt: typeof o.lastCheckAt === 'number' && Number.isFinite(o.lastCheckAt) ? o.lastCheckAt : null,
     lastCheckFailedAt: typeof o.lastCheckFailedAt === 'number' && Number.isFinite(o.lastCheckFailedAt) ? o.lastCheckFailedAt : null,
     refused: Array.isArray(o.refused)

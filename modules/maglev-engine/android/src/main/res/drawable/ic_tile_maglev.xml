@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One Downloader default icon: the "1" download arrow (assets/brand/one-downloader-mark.svg). -->
+<!-- One Downloader logo: notification and Quick Settings tile icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M64 28H52L42 40v6h10v10h12z M45 56h26L58 68zM38 71h4v3h32v-3h4v7H38zM28 44h14v3H28zM32 50h10v3H32z" />
+    <group android:translateX="4.32" android:translateY="4.32" android:scaleX="0.92" android:scaleY="0.92">
+        <path android:fillColor="#FFFFFF" android:pathData="M30 44L48 34v42H37V50l-7 5z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M59 34h4v28h5l-7 14-7-14h5z" />
+    </group>
 </vector>
