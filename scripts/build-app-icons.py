@@ -190,6 +190,53 @@ def one_d(tile, mark="#FFFFFF", play=None):
     mono = [(ONE, False, LOGO_TF), (ARROW, False, LOGO_TF)]
     return layers, mono, "1d"
 
+
+# ---- A-Z / number / ordinal glyph logos (5x7 grid, traced to vector outlines) ----------------
+FONT = {
+"A":"01110 10001 10001 11111 10001 10001 10001","B":"11110 10001 10001 11110 10001 10001 11110",
+"C":"01110 10001 10000 10000 10000 10001 01110","D":"11100 10010 10001 10001 10001 10010 11100",
+"E":"11111 10000 10000 11110 10000 10000 11111","F":"11111 10000 10000 11110 10000 10000 10000",
+"G":"01110 10001 10000 10111 10001 10001 01111","H":"10001 10001 10001 11111 10001 10001 10001",
+"I":"01110 00100 00100 00100 00100 00100 01110","J":"00111 00010 00010 00010 00010 10010 01100",
+"K":"10001 10010 10100 11000 10100 10010 10001","L":"10000 10000 10000 10000 10000 10000 11111",
+"M":"10001 11011 10101 10101 10001 10001 10001","N":"10001 11001 10101 10011 10001 10001 10001",
+"O":"01110 10001 10001 10001 10001 10001 01110","P":"11110 10001 10001 11110 10000 10000 10000",
+"Q":"01110 10001 10001 10001 10101 10010 01101","R":"11110 10001 10001 11110 10100 10010 10001",
+"S":"01111 10000 10000 01110 00001 00001 11110","T":"11111 00100 00100 00100 00100 00100 00100",
+"U":"10001 10001 10001 10001 10001 10001 01110","V":"10001 10001 10001 10001 10001 01010 00100",
+"W":"10001 10001 10001 10101 10101 11011 10001","X":"10001 01010 00100 00100 00100 01010 10001",
+"Y":"10001 01010 00100 00100 00100 00100 00100","Z":"11111 00001 00010 00100 01000 10000 11111",
+"0":"01110 10001 10011 10101 11001 10001 01110","1":"00100 01100 00100 00100 00100 00100 01110",
+"2":"01110 10001 00001 00110 01000 10000 11111","3":"11110 00001 00001 01110 00001 00001 11110",
+"4":"00010 00110 01010 10010 11111 00010 00010","5":"11111 10000 11110 00001 00001 10001 01110",
+"6":"01110 10000 10000 11110 10001 10001 01110","7":"11111 00001 00010 00100 01000 01000 01000",
+"8":"01110 10001 10001 01110 10001 10001 01110","9":"01110 10001 10001 01111 00001 00001 01110",
+}
+def text_path(text):
+    cells=set()
+    for gi,ch in enumerate(text.upper()):
+        for r,row in enumerate(FONT[ch].split()):
+            for c,v in enumerate(row):
+                if v=="1": cells.add((gi*6+c,r))
+    return abs_path(trace(cells))
+def text_logo(text):
+    def build(tile, mark="#FFFFFF", play=None):
+        d=text_path(text)
+        w=6*len(text)-1
+        s=min(70/w, 48/7)
+        tf=f"translate({54-w*s/2:g} {54-7*s/2:g}) scale({s:g})"
+        return [(mark,d,False,tf)], [(d,False,tf)], "text-"+text.lower()
+    return build
+def one_play_logo(tile, mark="#FFFFFF", play=None):
+    # Owner's 1 + thread-play logo: glowing white 1 beside pink/purple/gold play on dark purple, no white border.
+    bands=[("#FF2E9A",poly([(38,30),(80,54),(38,44)])),("#FF7AC3",poly([(38,40),(72,54),(38,52)])),
+           ("#8B3DFF",poly([(38,50),(64,54),(38,62)])),("#FFC24D",poly([(38,58),(70,56),(38,72)])),
+           ("#FF2E9A",poly([(38,66),(80,54),(38,78)]))]
+    layers=[("#FFFFFF",ONE,False,"translate(-6 8) scale(0.82)")]
+    layers+=[(c,d,False,"translate(20 8) scale(0.82)") for c,d in bands]
+    mono=[(ONE,False,"translate(-6 8) scale(0.82)"),(poly([(38,30),(80,54),(38,78)]),False,"translate(20 8) scale(0.82)")]
+    return layers, mono, "play1"
+
 # ---- the catalogue: the owner's logo, one icon per colour, in picker order -----------------
 ICONS = [
     # id, tile, builder
@@ -206,6 +253,53 @@ ICONS = [
     ("1d-white", "#FFFFFF", lambda t: one_d(t, mark="#E30613")),
     ("1d-gray", "#6B7280", lambda t: one_d(t)),
     ("play-purple", "#2A065A", lambda t: play_logo(t)),
+    ("play-1-purple", "#1B0440", lambda t: one_play_logo(t)),
+    ("letter-a", "#E30613", text_logo("A")),
+    ("letter-b", "#F26522", text_logo("B")),
+    ("letter-c", "#FFC400", text_logo("C")),
+    ("letter-d", "#1FA84A", text_logo("D")),
+    ("letter-e", "#008C94", text_logo("E")),
+    ("letter-f", "#00A9CE", text_logo("F")),
+    ("letter-g", "#1450C8", text_logo("G")),
+    ("letter-h", "#6C2BD9", text_logo("H")),
+    ("letter-i", "#E93A8B", text_logo("I")),
+    ("letter-j", "#111111", text_logo("J")),
+    ("letter-k", "#0F766E", text_logo("K")),
+    ("letter-l", "#B45309", text_logo("L")),
+    ("letter-m", "#BE185D", text_logo("M")),
+    ("letter-n", "#1D4ED8", text_logo("N")),
+    ("letter-o", "#15803D", text_logo("O")),
+    ("letter-p", "#7C2D12", text_logo("P")),
+    ("letter-q", "#E30613", text_logo("Q")),
+    ("letter-r", "#F26522", text_logo("R")),
+    ("letter-s", "#FFC400", text_logo("S")),
+    ("letter-t", "#1FA84A", text_logo("T")),
+    ("letter-u", "#008C94", text_logo("U")),
+    ("letter-v", "#00A9CE", text_logo("V")),
+    ("letter-w", "#1450C8", text_logo("W")),
+    ("letter-x", "#6C2BD9", text_logo("X")),
+    ("letter-y", "#E93A8B", text_logo("Y")),
+    ("letter-z", "#111111", text_logo("Z")),
+    ("number-0", "#00A9CE", text_logo("0")),
+    ("number-1", "#1450C8", text_logo("1")),
+    ("number-2", "#6C2BD9", text_logo("2")),
+    ("number-3", "#E93A8B", text_logo("3")),
+    ("number-4", "#111111", text_logo("4")),
+    ("number-5", "#0F766E", text_logo("5")),
+    ("number-6", "#B45309", text_logo("6")),
+    ("number-7", "#BE185D", text_logo("7")),
+    ("number-8", "#1D4ED8", text_logo("8")),
+    ("number-9", "#15803D", text_logo("9")),
+    ("ordinal-1st", "#111111", text_logo("1st")),
+    ("ordinal-2nd", "#0F766E", text_logo("2nd")),
+    ("ordinal-3rd", "#B45309", text_logo("3rd")),
+    ("ordinal-4th", "#BE185D", text_logo("4th")),
+    ("ordinal-5th", "#1D4ED8", text_logo("5th")),
+    ("ordinal-6th", "#15803D", text_logo("6th")),
+    ("ordinal-7th", "#7C2D12", text_logo("7th")),
+    ("ordinal-8th", "#E30613", text_logo("8th")),
+    ("ordinal-9th", "#F26522", text_logo("9th")),
+    ("ordinal-10th", "#FFC400", text_logo("10th")),
 ]
 IDS = [i[0] for i in ICONS]
 SCANLINES = {}

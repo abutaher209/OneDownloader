@@ -186,7 +186,6 @@ export default function TabLayout() {
     settings: tab('settings', 'Settings', 'tab-settings', !shown.includes('settings'), true),
     assistant: tab('assistant', 'Assistant', 'tab-assistant', !shown.includes('assistant'), false, 0, unseenReply),
     browse: tab('browse', 'Browser', 'tab-browse', !shown.includes('browse')),
-    video: tab('video', 'Video', 'play', !shown.includes('video')),
   };
 
   // If the tab being shown is turned off, go to Transfers. Only a change of the bar triggers this,

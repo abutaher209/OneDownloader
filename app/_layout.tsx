@@ -7,8 +7,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SettingsProvider, useSettings } from '../context/SettingsContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { EngineProvider, useEngineStatus } from '../context/EngineContext';
-import { VideoPlayerProvider } from '../context/VideoPlayerContext';
-import { MiniPlayer } from '../components/video/MiniPlayer';
 import NavigationBarSync from '../components/NavigationBarSync';
 import NavigationBarBackdrop from '../components/NavigationBarBackdrop';
 import { NoticeHost } from '../components/ui/NoticeHost';
@@ -275,7 +273,6 @@ const AppScreens = React.memo(function AppScreens({ engineFirst }: { engineFirst
             in file order (not this order): on a fresh install that opened the browser instead of
             onboarding (0.12). scripts/test-route-guards.js keeps every route inside a guard.
           */}
-          <Stack.Screen name="video-watch" options={{ headerShown: false }} />
           <Stack.Screen name="add-download" />
           <Stack.Screen name="add-links" />
           <Stack.Screen name="choose-videos" />
@@ -333,7 +330,6 @@ const AppScreens = React.memo(function AppScreens({ engineFirst }: { engineFirst
           <Stack.Screen name="stats" />
         </Stack.Protected>
       </Stack>
-      <MiniPlayer />
       <NavigationBarBackdrop />
       {showTransferHosts ? <NoticeHost stuckStart={stuckStart} /> : null}
       {showTransferHosts ? <VideoSiteRefresher /> : null}
@@ -360,9 +356,7 @@ export default function RootLayout() {
         <SettingsProvider>
           <ThemeProvider>
             <EngineProvider>
-              <VideoPlayerProvider>
                 <AppNavigation />
-              </VideoPlayerProvider>
             </EngineProvider>
           </ThemeProvider>
         </SettingsProvider>

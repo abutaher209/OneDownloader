@@ -6,16 +6,16 @@
  * The switch for the names under the icons lives here too, so it is saved and backed up with the rest of the bar.
  */
 
-export type TabId = 'index' | 'search' | 'feeds' | 'settings' | 'assistant' | 'browse' | 'video';
+export type TabId = 'index' | 'search' | 'feeds' | 'settings' | 'assistant' | 'browse';
 
 /** Every tab, in the order ids were added. Stored prefs that miss an id get it appended in this order. */
-const TAB_IDS: readonly TabId[] = ['index', 'search', 'feeds', 'settings', 'assistant', 'browse', 'video'];
+const TAB_IDS: readonly TabId[] = ['index', 'search', 'feeds', 'settings', 'assistant', 'browse'];
 
 /** Tabs that cannot be hidden. */
 export const LOCKED_TABS: readonly TabId[] = ['index', 'settings'];
 
 /** The bar a new install starts with: Browser takes the place Feeds had. */
-const DEFAULT_ORDER: readonly TabId[] = ['index', 'video', 'search', 'browse', 'settings', 'assistant', 'feeds'];
+const DEFAULT_ORDER: readonly TabId[] = ['index', 'search', 'browse', 'settings', 'assistant', 'feeds'];
 
 /** Off on a new install. */
 const HIDDEN_BY_DEFAULT: readonly TabId[] = ['feeds'];

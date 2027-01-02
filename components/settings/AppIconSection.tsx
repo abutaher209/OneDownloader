@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { maglevEngine } from 'maglev-engine';
 import { useTheme } from '../../context/ThemeContext';
@@ -39,6 +39,9 @@ export function AppIconSection() {
   const [current, setCurrent] = useState(DEFAULT_APP_ICON);
   const [custom, setCustom] = useState<string | null>(() => customLogoUri());
   const [customNote, setCustomNote] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [group, setGroup] = useState<'all' | '1d' | 'play' | 'letter' | 'number' | 'ordinal'>('all');
+  const shownIcons = APP_ICONS.filter((i) => (group === 'all' || i.group === group) && i.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -88,8 +91,16 @@ export function AppIconSection() {
   return (
     <View style={s.root}>
       <Text style={s.label}>{appIconCopy.label}</Text>
+      <TextInput value={query} onChangeText={setQuery} placeholder="Search logo (A-Z, 1st, 2nd...)" placeholderTextColor={colors.textMuted} style={[s.search, { color: colors.text, borderColor: colors.outline }]} accessibilityLabel="Search logo" />
+      <View style={s.chips}>
+        {([['all', 'All'], ['1d', '1D'], ['play', 'Play'], ['letter', 'A-Z'], ['number', 'Numbers'], ['ordinal', '1st 2nd 3rd']] as const).map(([g, label]) => (
+          <PressableScale key={g} onPress={() => setGroup(g)} accessibilityRole="button" accessibilityLabel={label} style={[s.chip, group === g && { backgroundColor: colors.accent }]}>
+            <Text style={[s.chipText, group === g && { color: colors.onAccent }]}>{label}</Text>
+          </PressableScale>
+        ))}
+      </View>
       <View style={s.grid} accessibilityRole="radiogroup" accessibilityLabel={appIconCopy.label}>
-        {APP_ICONS.map(({ id, name }) => {
+        {shownIcons.map(({ id, name }) => {
           const selected = id === current;
           return (
             <PressableScale
@@ -138,6 +149,10 @@ const makeStyles = (c: ThemeColors) =>
     root: { padding: spacing.lg, gap: spacing.sm },
     label: { ...type.bodyStrong, fontSize: type.size.base, color: c.text },
     grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md },
+    search: { borderWidth: 1, borderRadius: 12, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    chip: { borderRadius: 999, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, backgroundColor: c.surface },
+    chipText: { ...type.body, fontSize: type.size.xs, color: c.text },
     cell: { width: '25%', minHeight: touch.min },
     item: { alignItems: 'center', gap: spacing.xs },
     ring: {

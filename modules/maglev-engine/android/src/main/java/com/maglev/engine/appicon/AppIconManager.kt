@@ -35,7 +35,15 @@ object AppIconManager {
     /** Same ids, same order as plugins/withAppIcons.js ICON_IDS and constants/appIcons.ts. */
     val IDS: List<String> = listOf(
         "1d-red", "1d-yellow", "1d-orange", "1d-green", "1d-teal", "1d-cyan",
-        "1d-blue", "1d-purple", "1d-pink", "1d-black", "1d-white", "1d-gray", "play-purple",
+        "1d-blue", "1d-purple", "1d-pink", "1d-black", "1d-white", "1d-gray",
+        "play-purple", "play-1-purple", "letter-a", "letter-b", "letter-c", "letter-d",
+        "letter-e", "letter-f", "letter-g", "letter-h", "letter-i", "letter-j",
+        "letter-k", "letter-l", "letter-m", "letter-n", "letter-o", "letter-p",
+        "letter-q", "letter-r", "letter-s", "letter-t", "letter-u", "letter-v",
+        "letter-w", "letter-x", "letter-y", "letter-z", "number-0", "number-1",
+        "number-2", "number-3", "number-4", "number-5", "number-6", "number-7",
+        "number-8", "number-9", "ordinal-1st", "ordinal-2nd", "ordinal-3rd", "ordinal-4th",
+        "ordinal-5th", "ordinal-6th", "ordinal-7th", "ordinal-8th", "ordinal-9th", "ordinal-10th",
     )
 
     private const val PACKAGE = "com.onedownloader"
